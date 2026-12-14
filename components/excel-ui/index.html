@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NO MOUSE: hoja de Excel</title>
+<meta name="claude:search" content="Réplica de una hoja de cálculo de Excel en español que solo se maneja con el teclado: cinta de opciones con sugerencias de teclas Alt, cuadro de nombres, barra de fórmulas, cuadrícula, pestañas de hoja y barra de estado. Muestra un modelo DCF de banca de inversión de ejemplo y bloquea el ratón con avisos humorísticos.">
+<link rel="stylesheet" href="excel-sheet.css">
+<style>html,body{height:100%;margin:0;background:#fff}#app{height:100vh}</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="excel-icons.js"></script>
+<script src="excel-sheet.js"></script>
+<script>
+{
+  const blue = { color: '#0000ff' }, hdr = { b: true, bb: true, align: 'r' };
+  const years = ['2024A', '2025E', '2026E', '2027E', '2028E', '2029E'];
+  const cols = ['C', 'D', 'E', 'F', 'G', 'H'];
+  const dcf = {
+    B2: { v: 'Project Atlas · Análisis DCF', s: { b: true } },
+    B3: { v: '(€ millones, salvo indicación)', s: { i: true, color: '#666' } },
+    B5: { v: 'Ejercicio', s: { b: true, bb: true } },
+    B6: 'Ingresos', B7: { v: '% crecimiento', s: { i: true, indent: 1 } },
+    B8: 'EBITDA', B9: { v: '% margen', s: { i: true, indent: 1 } },
+    B10: '(–) D&A', B11: { v: 'EBIT', s: { b: true, bt: true } }, B12: '(–) Impuestos',
+    B13: '(–) Capex', B14: '(–) Var. circulante',
+    B15: { v: 'Flujo de caja libre', s: { b: true, bt: true } },
+    B17: { v: 'Supuestos', s: { b: true, bb: true } },
+    B18: 'Tipo impositivo', C18: { v: 0.25, s: { color: '#0000ff', fmt: 'percent', dec: 1 } },
+    B19: 'WACC', C19: { v: 0.085, s: { color: '#0000ff', fmt: 'percent', dec: 1 } },
+    B20: 'Crecimiento a perpetuidad', C20: { v: 0.02, s: { color: '#0000ff', fmt: 'percent', dec: 1 } },
+    B21: 'Múltiplo de salida', C21: { v: 9.5, s: { color: '#0000ff', fmt: 'multiple', dec: 1 } },
+  };
+  const growth = [null, 0.08, 0.075, 0.07, 0.065, 0.06], margin = [0.22, 0.225, 0.23, 0.235, 0.24, 0.24];
+  cols.forEach((c, i) => {
+    const p = cols[i - 1], n = { fmt: 'number', dec: 1 };
+    dcf[c + '5'] = { v: years[i], s: hdr };
+    dcf[c + '6'] = i ? { f: `=${p}6*(1+${c}7)`, s: n } : { v: 1250, s: { ...n, ...blue } };
+    if (i) dcf[c + '7'] = { v: growth[i], s: { fmt: 'percent', dec: 1, i: true, ...blue } };
+    dcf[c + '9'] = { v: margin[i], s: { fmt: 'percent', dec: 1, i: true, ...blue } };
+    dcf[c + '8'] = { f: `=${c}6*${c}9`, s: n };
+    dcf[c + '10'] = { f: `=-${c}6*0,04`, s: n };
+    dcf[c + '11'] = { f: `=SUMA(${c}8;${c}10)`, s: { ...n, b: true, bt: true } };
+    dcf[c + '12'] = { f: `=-${c}11*$C$18`, s: n };
+    dcf[c + '13'] = { f: `=-${c}6*0,05`, s: n };
+    dcf[c + '14'] = i ? { f: `=-(${c}6-${p}6)*0,1`, s: n } : { v: 0, s: { ...n, ...blue } };
+    dcf[c + '15'] = { f: `=SUMA(${c}11:${c}14)`, s: { ...n, b: true, bt: true } };
+  });
+  const comps = {
+    B2: { v: 'Comparables cotizados', s: { b: true } },
+    B4: { v: 'Compañía', s: { b: true, bb: true } }, C4: { v: 'EV (€ mm)', s: hdr }, D4: { v: 'EBITDA', s: hdr }, E4: { v: 'EV / EBITDA', s: hdr },
+  };
+  [['Iberia Logística', 4200, 410], ['Norte Distribución', 2850, 300], ['Grupo Meseta', 6100, 655], ['Atlántica Cargo', 1900, 215]].forEach((r, i) => {
+    const row = 5 + i;
+    comps['B' + row] = r[0];
+    comps['C' + row] = { v: r[1], s: { fmt: 'number', dec: 0, ...blue } };
+    comps['D' + row] = { v: r[2], s: { fmt: 'number', dec: 0, ...blue } };
+    comps['E' + row] = { f: `=C${row}/D${row}`, s: { fmt: 'multiple', dec: 1 } };
+  });
+  comps.B10 = { v: 'Mediana', s: { b: true, bt: true } };
+  comps.E10 = { f: '=PROMEDIO(E5:E8)', s: { fmt: 'multiple', dec: 1, b: true, bt: true } };
+
+  const xl = NoMouseExcel.create(document.getElementById('app'), {
+    fileName: 'Atlas_DCF_v7_FINAL_final.xlsx', user: 'AJ',
+    sheets: [
+      { name: 'Portada', cells: { B2: { v: 'PROJECT ATLAS', s: { b: true } }, B3: 'Estrictamente confidencial', B5: 'Preparado por: Analista 1st Year', B6: 'Hora de inicio: 08:58' }, colWidths: { A: 24, B: 260 }, gridlines: false },
+      { name: 'DCF', cells: dcf, colWidths: { A: 24, B: 200 } },
+      { name: 'Comparables', cells: comps, colWidths: { A: 24, B: 180 }, color: '#2f6fd6' },
+      { name: 'Notas MD', cells: { B2: 'Revisar márgenes antes de las 23:00', B3: 'Sin ratón. Sin excusas.' }, colWidths: { A: 24, B: 300 }, color: '#d9822b' },
+    ],
+    activeSheet: 1, select: 'C6',
+  });
+  window.xl = xl;
+}
+</script>
+</body>
+</html>
