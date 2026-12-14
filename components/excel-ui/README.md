@@ -2,7 +2,7 @@
 
 Componente HTML/CSS/JS sin dependencias que reproduce la ventana de **Excel en español** (Windows, Microsoft 365): barra de título con barra de acceso rápido, cinta de opciones con KeyTips (Alt), cuadro de nombres, barra de fórmulas, encabezados de fila y columna, cuadrícula, borde de selección con controlador de relleno, pestañas de hoja, barra de estado (Promedio / Recuento / Suma) y zoom.
 
-Iconos y logotipo son originales (SVG propios). No se usa ningún recurso de Microsoft.
+Los iconos de la cinta son los **Fluent UI System Icons** de Microsoft (licencia MIT, `@fluentui/svg-icons`), el mismo sistema de iconos que usa Office. Los de negrita, cursiva y subrayado son las letras N, K y S de Excel en español. El logotipo de la barra de título es propio: no se usa el logotipo de Excel.
 
 ## Archivos
 
@@ -10,6 +10,7 @@ Iconos y logotipo son originales (SVG propios). No se usa ningún recurso de Mic
 |---|---|
 | `excel-sheet.css` | Estilos, todos bajo la clase `.xl` |
 | `excel-sheet.js` | Componente: expone `window.NoMouseExcel` |
+| `excel-icons.js` | Iconos Fluent (MIT) en línea; cárgalo antes de `excel-sheet.js` |
 | `index.html` | Demo con un modelo DCF de ejemplo (4 hojas) |
 
 ## Uso
@@ -17,6 +18,7 @@ Iconos y logotipo son originales (SVG propios). No se usa ningún recurso de Mic
 ```html
 <link rel="stylesheet" href="excel-sheet.css">
 <div id="app" style="height:100vh"></div>
+<script src="excel-icons.js"></script>
 <script src="excel-sheet.js"></script>
 <script>
   const xl = NoMouseExcel.create(document.getElementById('app'), {

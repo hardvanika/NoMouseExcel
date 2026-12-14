@@ -99,6 +99,9 @@ const I = {
   search: P('<circle cx="7" cy="7" r="4"/><path d="m10 10 3.5 3.5"/>'),
 };
 
+const FI = (typeof window !== 'undefined' && window.NoMouseExcelIcons) || {};
+const icon = (n, lg) => (FI[n] ? FI[n][lg ? 'l' : 's'] : I[n]) || '';
+
 /* ---------- datos de la cinta ---------- */
 const B = (i, t, cmd, k, x) => Object.assign({ i, t, cmd, k }, x || {});
 const RIBBON = [
@@ -114,48 +117,48 @@ const RIBBON = [
     { name: 'Número', cols: [ [
       [{ sel: 'General', w: 120, k: 'N', fmtSel: 1 }],
       [B('currency', '', 'fmtCurrency', 'AN', { ic: 1, dd: 1 }), B('percent', '', 'fmtPercent', 'P', { ic: 1 }), B('comma', '', 'fmtNumber', 'K', { ic: 1 }), B('decInc', '', 'decInc', '0', { ic: 1 }), B('decDec', '', 'decDec', '9', { ic: 1 })] ] ] },
-    { name: 'Estilos', cols: [ B('cond', 'Formato condicional', 'condFormat', 'L', { lg: 1, dd: 1 }), B('table', 'Dar formato como tabla', 'formatTable', 'T', { lg: 1, dd: 1 }), B('styles', 'Estilos de celda', 'cellStyles', 'J', { lg: 1, dd: 1 }) ] },
+    { name: 'Estilos', cols: [ B('cond', 'Formato\ncondicional', 'condFormat', 'L', { lg: 1, dd: 1 }), B('table', 'Dar formato\ncomo tabla', 'formatTable', 'T', { lg: 1, dd: 1 }), B('styles', 'Estilos de\ncelda', 'cellStyles', 'J', { lg: 1, dd: 1 }) ] },
     { name: 'Celdas', cols: [ [[B('insCells', 'Insertar', 'insertCells', 'I', { dd: 1 })], [B('delCells', 'Eliminar', 'deleteCells', 'D', { dd: 1 })], [B('format', 'Formato', 'formatCells', 'O', { dd: 1 })]] ] },
-    { name: 'Edición', cols: [ [[B('sigma', 'Autosuma', 'autosum', 'U', { dd: 1 })], [B('fillDown', 'Rellenar', 'fillDown', 'FI', { dd: 1 })], [B('eraser', 'Borrar', 'clear', 'E', { dd: 1 })]], B('sort', 'Ordenar y filtrar', 'sort', 'S', { lg: 1, dd: 1 }), B('find', 'Buscar y seleccionar', 'find', 'FD', { lg: 1, dd: 1 }) ] },
-    { name: 'Análisis', cols: [ B('ideas', 'Analizar datos', 'analyze', 'AZ', { lg: 1 }) ] },
+    { name: 'Edición', cols: [ [[B('sigma', 'Autosuma', 'autosum', 'U', { dd: 1 })], [B('fillDown', 'Rellenar', 'fillDown', 'FI', { dd: 1 })], [B('eraser', 'Borrar', 'clear', 'E', { dd: 1 })]], B('sort', 'Ordenar\ny filtrar', 'sort', 'S', { lg: 1, dd: 1 }), B('find', 'Buscar y\nseleccionar', 'find', 'FD', { lg: 1, dd: 1 }) ] },
+    { name: 'Análisis', cols: [ B('ideas', 'Analizar\ndatos', 'analyze', 'AZ', { lg: 1 }) ] },
   ] },
   { id: 'insert', name: 'Insertar', k: 'B', groups: [
-    { name: 'Tablas', cols: [ B('pivot', 'Tabla dinámica', 'pivot', 'V', { lg: 1, dd: 1 }), B('table', 'Tabla', 'insertTable', 'T', { lg: 1 }) ] },
+    { name: 'Tablas', cols: [ B('pivot', 'Tabla\ndinámica', 'pivot', 'V', { lg: 1, dd: 1 }), B('table', 'Tabla', 'insertTable', 'T', { lg: 1 }) ] },
     { name: 'Ilustraciones', cols: [ B('image', 'Imágenes', 'image', 'P', { lg: 1, dd: 1 }), [[B('shapes', 'Formas', 'shapes', 'SH', { dd: 1 })], [B('ideas', 'Iconos', 'icons', 'IS')]] ] },
-    { name: 'Gráficos', cols: [ B('chart', 'Gráficos recomendados', 'chart', 'R', { lg: 1 }), [[B('chart', '', 'colChart', 'C', { ic: 1, dd: 1 }), B('line', '', 'lineChart', 'N', { ic: 1, dd: 1 })], [B('pie', '', 'pieChart', 'Q', { ic: 1, dd: 1 })]] ] },
+    { name: 'Gráficos', cols: [ B('chart', 'Gráficos\nrecomendados', 'chart', 'R', { lg: 1 }), [[B('chart', '', 'colChart', 'C', { ic: 1, dd: 1 }), B('line', '', 'lineChart', 'N', { ic: 1, dd: 1 })], [B('pie', '', 'pieChart', 'Q', { ic: 1, dd: 1 })]] ] },
     { name: 'Vínculos', cols: [ B('link', 'Vínculo', 'link', 'I', { lg: 1 }) ] },
     { name: 'Comentarios', cols: [ B('comment', 'Comentario', 'comment', 'M', { lg: 1 }) ] },
     { name: 'Texto', cols: [ B('text', 'Texto', 'textbox', 'X', { lg: 1, dd: 1 }) ] },
   ] },
   { id: 'layout', name: 'Disposición de página', k: 'C', groups: [
     { name: 'Temas', cols: [ B('theme', 'Temas', 'themes', 'TH', { lg: 1, dd: 1 }) ] },
-    { name: 'Configurar página', cols: [ B('margins', 'Márgenes', 'margins', 'M', { lg: 1, dd: 1 }), B('orientPg', 'Orientación', 'orientation', 'O', { lg: 1, dd: 1 }), B('size', 'Tamaño', 'pageSize', 'SZ', { lg: 1, dd: 1 }), B('print', 'Área de impresión', 'printArea', 'R', { lg: 1, dd: 1 }) ] },
+    { name: 'Configurar página', cols: [ B('margins', 'Márgenes', 'margins', 'M', { lg: 1, dd: 1 }), B('orientPg', 'Orientación', 'orientation', 'O', { lg: 1, dd: 1 }), B('size', 'Tamaño', 'pageSize', 'SZ', { lg: 1, dd: 1 }), B('print', 'Área de\nimpresión', 'printArea', 'R', { lg: 1, dd: 1 }) ] },
     { name: 'Opciones de la hoja', cols: [ [[B('grid', 'Líneas de cuadrícula', 'toggleGridlines', 'VG')], [B('format', 'Encabezados', 'headings', 'VH')]] ] },
   ] },
   { id: 'formulas', name: 'Fórmulas', k: 'U', groups: [
-    { name: 'Biblioteca de funciones', cols: [ B('fx', 'Insertar función', 'insertFunction', 'F', { lg: 1 }), B('sigma', 'Autosuma', 'autosum', 'U', { lg: 1, dd: 1 }), B('book', 'Financieras', 'finFunctions', 'I', { lg: 1, dd: 1 }), B('calc', 'Matemáticas y trigonométricas', 'mathFunctions', 'G', { lg: 1, dd: 1 }) ] },
-    { name: 'Nombres definidos', cols: [ B('tag', 'Administrador de nombres', 'nameManager', 'N', { lg: 1 }) ] },
-    { name: 'Auditoría de fórmulas', cols: [ [[B('trace', 'Rastrear precedentes', 'tracePrecedents', 'P')], [B('trace', 'Rastrear dependientes', 'traceDependents', 'D')], [B('fx', 'Mostrar fórmulas', 'showFormulas', 'H')]], B('watch', 'Ventana Inspección', 'watch', 'W', { lg: 1 }) ] },
-    { name: 'Cálculo', cols: [ B('calc', 'Opciones para el cálculo', 'calcOptions', 'X', { lg: 1, dd: 1 }) ] },
+    { name: 'Biblioteca de funciones', cols: [ B('fx', 'Insertar\nfunción', 'insertFunction', 'F', { lg: 1 }), B('sigma', 'Autosuma', 'autosum', 'U', { lg: 1, dd: 1 }), B('book', 'Financieras', 'finFunctions', 'I', { lg: 1, dd: 1 }), B('calc', 'Matemáticas y\ntrigonométricas', 'mathFunctions', 'G', { lg: 1, dd: 1 }) ] },
+    { name: 'Nombres definidos', cols: [ B('tag', 'Administrador\nde nombres', 'nameManager', 'N', { lg: 1 }) ] },
+    { name: 'Auditoría de fórmulas', cols: [ [[B('trace', 'Rastrear precedentes', 'tracePrecedents', 'P')], [B('trace', 'Rastrear dependientes', 'traceDependents', 'D')], [B('fx', 'Mostrar fórmulas', 'showFormulas', 'H')]], B('watch', 'Ventana\nInspección', 'watch', 'W', { lg: 1 }) ] },
+    { name: 'Cálculo', cols: [ B('calc', 'Opciones para\nel cálculo', 'calcOptions', 'X', { lg: 1, dd: 1 }) ] },
   ] },
   { id: 'data', name: 'Datos', k: 'D', groups: [
-    { name: 'Obtener y transformar datos', cols: [ B('data', 'Obtener datos', 'getData', 'PN', { lg: 1, dd: 1 }) ] },
-    { name: 'Consultas y conexiones', cols: [ B('refresh', 'Actualizar todo', 'refresh', 'RA', { lg: 1, dd: 1 }) ] },
+    { name: 'Obtener y transformar datos', cols: [ B('data', 'Obtener\ndatos', 'getData', 'PN', { lg: 1, dd: 1 }) ] },
+    { name: 'Consultas y conexiones', cols: [ B('refresh', 'Actualizar\ntodo', 'refresh', 'RA', { lg: 1, dd: 1 }) ] },
     { name: 'Ordenar y filtrar', cols: [ B('sort', 'Ordenar', 'sort', 'SS', { lg: 1 }), B('filter', 'Filtro', 'filter', 'T', { lg: 1 }) ] },
-    { name: 'Herramientas de datos', cols: [ B('split', 'Texto en columnas', 'textToCols', 'E', { lg: 1 }), B('valid', 'Validación de datos', 'validation', 'V', { lg: 1, dd: 1 }) ] },
-    { name: 'Previsión', cols: [ B('whatif', 'Análisis de hipótesis', 'whatIf', 'W', { lg: 1, dd: 1 }) ] },
+    { name: 'Herramientas de datos', cols: [ B('split', 'Texto en\ncolumnas', 'textToCols', 'E', { lg: 1 }), B('valid', 'Validación\nde datos', 'validation', 'V', { lg: 1, dd: 1 }) ] },
+    { name: 'Previsión', cols: [ B('whatif', 'Análisis de\nhipótesis', 'whatIf', 'W', { lg: 1, dd: 1 }) ] },
     { name: 'Esquema', cols: [ B('outline', 'Agrupar', 'group', 'G', { lg: 1, dd: 1 }) ] },
   ] },
   { id: 'review', name: 'Revisar', k: 'R', groups: [
     { name: 'Revisión', cols: [ B('spell', 'Ortografía', 'spelling', 'S', { lg: 1 }), B('thes', 'Sinónimos', 'thesaurus', 'E', { lg: 1 }) ] },
-    { name: 'Comentarios', cols: [ B('comment', 'Nuevo comentario', 'comment', 'C', { lg: 1 }) ] },
-    { name: 'Proteger', cols: [ B('protect', 'Proteger hoja', 'protectSheet', 'PS', { lg: 1 }), B('protect', 'Proteger libro', 'protectBook', 'PW', { lg: 1 }) ] },
+    { name: 'Comentarios', cols: [ B('comment', 'Nuevo\ncomentario', 'comment', 'C', { lg: 1 }) ] },
+    { name: 'Proteger', cols: [ B('protect', 'Proteger\nhoja', 'protectSheet', 'PS', { lg: 1 }), B('protect', 'Proteger\nlibro', 'protectBook', 'PW', { lg: 1 }) ] },
   ] },
   { id: 'view', name: 'Vista', k: 'N', groups: [
-    { name: 'Vistas de libro', cols: [ B('normal', 'Normal', 'viewNormal', 'L', { lg: 1 }), B('pageBrk', 'Ver salt. Pág.', 'viewBreak', 'I', { lg: 1 }), B('pageLay', 'Diseño de página', 'viewLayout', 'P', { lg: 1 }) ] },
+    { name: 'Vistas de libro', cols: [ B('normal', 'Normal', 'viewNormal', 'L', { lg: 1 }), B('pageBrk', 'Ver salt.\nPág.', 'viewBreak', 'I', { lg: 1 }), B('pageLay', 'Diseño de\npágina', 'viewLayout', 'P', { lg: 1 }) ] },
     { name: 'Mostrar', cols: [ [[B('grid', 'Líneas de cuadrícula', 'toggleGridlines', 'VG')], [B('fx', 'Barra de fórmulas', 'formulaBar', 'VF')], [B('format', 'Encabezados', 'headings', 'VH')]] ] },
     { name: 'Zoom', cols: [ B('zoom', 'Zoom', 'zoomDialog', 'Q', { lg: 1 }), B('zoom100', '100%', 'zoom100', 'J', { lg: 1 }) ] },
-    { name: 'Ventana', cols: [ B('freeze', 'Inmovilizar', 'freeze', 'F', { lg: 1, dd: 1 }), B('window', 'Nueva ventana', 'newWindow', 'N', { lg: 1 }) ] },
+    { name: 'Ventana', cols: [ B('freeze', 'Inmovilizar', 'freeze', 'F', { lg: 1, dd: 1 }), B('window', 'Nueva\nventana', 'newWindow', 'N', { lg: 1 }) ] },
     { name: 'Macros', cols: [ B('macro', 'Macros', 'macros', 'M', { lg: 1, dd: 1 }) ] },
   ] },
   { id: 'help', name: 'Ayuda', k: 'Y', groups: [
@@ -263,9 +266,9 @@ function create(host, opts) {
     <div class="xl-title">
       <div class="xl-logo">NM</div>
       <div class="xl-auto">Autoguardado <i></i></div>
-      <div class="xl-qat"><b>${I.save}</b><b>${I.undo}</b><b>${I.redo}</b></div>
+      <div class="xl-qat"><b>${icon('save')}</b><b>${icon('undo')}</b><b>${icon('redo')}</b></div>
       <div class="xl-fname"></div>
-      <div class="xl-search">${I.search}<span>Buscar (Alt+Q)</span></div>
+      <div class="xl-search">${icon('search')}<span>Buscar (Alt+Q)</span></div>
       <div class="xl-avatar"></div>
       <div class="xl-win"><b>&#8212;</b><b>&#9633;</b><b>&#10005;</b></div>
     </div>
@@ -286,7 +289,7 @@ function create(host, opts) {
     <div class="xl-status">
       <span class="mode">Listo</span><span class="acc">Accesibilidad: todo correcto</span><span class="sp"></span>
       <span class="agg"></span>
-      <span class="xl-views"><b class="on" title="Normal">${I.normal}</b><b title="Diseño de página">${I.pageLay}</b><b title="Ver saltos de página">${I.pageBrk}</b></span>
+      <span class="xl-views"><b class="on" title="Normal">${icon('normal')}</b><b title="Diseño de página">${icon('pageLay')}</b><b title="Ver saltos de página">${icon('pageBrk')}</b></span>
       <span class="xl-zoom"><span>&#8722;</span><span class="track"><i></i></span><span>+</span><span class="pct"></span></span>
     </div>
     <div class="xl-toast" role="status" aria-live="polite"></div>
@@ -300,11 +303,11 @@ function create(host, opts) {
   function itemHTML(it) {
     if (it.sel) return `<div class="xl-sel" data-k="${esc(it.k || '')}" style="width:${it.w}px"${it.fmtSel ? ' data-fmtsel' : ''}><span>${esc(it.sel)}</span><span style="font-size:8px;color:#777">&#9660;</span></div>`;
     const cls = 'xl-btn' + (it.lg ? ' lg' : '') + (it.sw ? ' xl-swatch' : '');
-    return `<div class="${cls}" data-cmd="${esc(it.cmd)}" data-k="${esc(it.k || '')}"${it.st ? ` data-st="${it.st}"` : ''}${it.al ? ` data-al="${it.al}"` : ''}${it.sw ? ` style="--sw:${it.sw}"` : ''} title="${esc(it.t || it.cmd)}">${I[it.i] || ''}${it.t ? `<span>${esc(it.t)}</span>` : ''}${it.dd ? '<span class="dd">&#9660;</span>' : ''}</div>`;
+    return `<div class="${cls}" data-cmd="${esc(it.cmd)}" data-k="${esc(it.k || '')}"${it.st ? ` data-st="${it.st}"` : ''}${it.al ? ` data-al="${it.al}"` : ''}${it.sw ? ` style="--sw:${it.sw}"` : ''} title="${esc((it.t || it.cmd).replace(/\n/g, ' '))}">${icon(it.i, it.lg)}${it.t ? `<span>${esc(it.t)}</span>` : ''}${it.dd ? '<span class="dd">&#9660;</span>' : ''}</div>`;
   }
   function renderTabs() {
     L.tabs.innerHTML = RIBBON.map(t => `<div class="xl-tab${t.file ? ' file' : ''}${t.id === st.tab ? ' on' : ''}" data-tab="${t.id}">${esc(t.name)}${st.kt === 1 ? `<span class="xl-kt">${t.k}</span>` : ''}</div>`).join('')
-      + `<span class="sp"></span><span class="xl-pill">${I.chat}Comentarios</span><span class="xl-pill go">${I.share}Compartir</span>`;
+      + `<span class="sp"></span><span class="xl-pill">${icon('chat')}Comentarios</span><span class="xl-pill go">${icon('share')}Compartir</span>`;
   }
   function renderRibbon() {
     const tab = RIBBON.find(t => t.id === st.tab) || RIBBON[1];
@@ -312,7 +315,13 @@ function create(host, opts) {
       ? `<div class="xl-col">${col.map(row => `<div class="xl-row">${row.map(itemHTML).join('')}</div>`).join('')}</div>`
       : itemHTML(col)).join('')}</div><div class="xl-grp-name">${esc(g.name)}</div></div>`).join('');
     if (st.kt === 2) L.ribbon.querySelectorAll('[data-k]').forEach(el => { if (el.dataset.k) el.insertAdjacentHTML('beforeend', `<span class="xl-kt">${esc(el.dataset.k)}</span>`); });
-    syncRibbonState();
+    syncRibbonState(); fitRibbon();
+  }
+  /* Como Excel: si la cinta no cabe, primero oculta las etiquetas de los botones pequeños y luego las de los grandes. */
+  function fitRibbon() {
+    root.classList.remove('rb1', 'rb2');
+    if (L.ribbon.scrollWidth > L.ribbon.clientWidth + 1) root.classList.add('rb1');
+    if (L.ribbon.scrollWidth > L.ribbon.clientWidth + 1) root.classList.add('rb2');
   }
   function syncRibbonState() {
     const s = (cell(st.act.r, st.act.c) || {}).s || {};
@@ -745,6 +754,7 @@ function create(host, opts) {
   const s0 = parseRange(opts.select) || { r1: 0, c1: 0, r2: 0, c2: 0 };
   setSel({ r: s0.r1, c: s0.c1 }, { r: s0.r2, c: s0.c2 }, null, 'init');
   if (opts.autofocus) root.focus({ preventScroll: true });
+  const ribbonRO = new ResizeObserver(fitRibbon); ribbonRO.observe(L.ribbon);
 
   /* ---------- API pública ---------- */
   const api = {
@@ -768,7 +778,7 @@ function create(host, opts) {
     setKeyboard: v => { opts.keyboard = !!v; },
     setFileName: n => { opts.fileName = n; L.fname.innerHTML = esc(n) + '<small>· Guardado en este PC</small>'; },
     exportSheet: i => clone(st.sheets[i ?? st.si]),
-    destroy: () => { root.remove(); Object.keys(handlers).forEach(k => delete handlers[k]); },
+    destroy: () => { ribbonRO.disconnect(); root.remove(); Object.keys(handlers).forEach(k => delete handlers[k]); },
     util: { colName, colIndex, parseRef, parseRange, ref },
   };
   return api;
