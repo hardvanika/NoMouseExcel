@@ -59,7 +59,7 @@ const MENU = [
   { t: () => 'Pantalla completa (captura Ctrl+N, Ctrl+T y Ctrl+AvPág)', f: () => fullscreen() },
 ];
 function showTitle() {
-  screen = 'title'; stopClock(); run = null; $('#play').hidden = true; $('#title').hidden = false;
+  screen = 'title'; stopClock(); run = null; taskbar(null); $('#play').hidden = true; $('#title').hidden = false;
   $('#menu').innerHTML = MENU.map((m, i) => `<li class="${i === menuI ? 'on' : ''}">${esc(m.t())}</li>`).join('');
   $('#focusnote').hidden = document.hasFocus();
 }
@@ -163,7 +163,7 @@ function startDay(di, ph) {
   screen = 'play'; $('#title').hidden = true; $('#play').hidden = false;
   run = { di, ph: ph || 0, score: (ph && save.partial[d.id]) || 0, mouse: 0, hints: 0, start: Date.now(), bruno: 0, badSaid: {}, dayStats: {}, rnd: window.RNG(Date.now() % 1e9), noEff: 0, maxScore: 0, kevinP: 0 };
   $('#hud-ch').textContent = `${d.n} · ${d.dia} · ${d.titulo}`;
-  $('#chat').innerHTML = ''; $('#objs').innerHTML = ''; $('#klog').innerHTML = '';
+  $('#chat').innerHTML = ''; $('#objs').innerHTML = ''; $('#klog').innerHTML = ''; taskbar(null);
   $('#bruno').hidden = true; $('#timer').hidden = true; $('#kevin').hidden = true;
   $('#play').classList.toggle('alarm', !!d.alarma); $('#play').classList.toggle('boss', !!d.jefe);
   $('#me').innerHTML = portrait('tu', d.cara);
@@ -212,13 +212,21 @@ function interstitial(title, txt, go) {
 function runQueue(q, done) { run.queue = q; run.qi = -1; run.qdone = done; run.qstart = Date.now(); run.task = null; nextRep(); }
 function nextRep() {
   run.qi++;
-  if (run.qi >= run.queue.length) { run.task = null; $('#rtimer').hidden = true; return run.qdone(); }
+  if (run.qi >= run.queue.length) { run.task = null; $('#rtimer').hidden = true; taskbar(null); return run.qdone(); }
   const item = run.queue[run.qi], d = DR[item.id];
   const rep = d.gen(window.RNG(Math.floor(run.rnd() * 1e9) + run.qi));
   XL.load(rep.spec); if (rep.pre) rep.pre();
   run.task = { kind: 'rep', item, d, rep, need: rep.need, needAll: d.needAll || rep.needAll, ok: rep.ok, t0: Date.now(), keys: 0, hinted: item.mode === 'leccion' || item.mode === 'r1', acts: new Set(), limit: item.mode === 'r3' ? d.t : item.mode === 'extra' ? 0 : 0, hintUsed: false, timedOut: false };
   if (item.mode === 'leccion' && item.intro) chat(item.who, item.intro);
   renderTask(); setTimeout(check, 0);
+}
+let tbKey = null;
+function taskbar(key, label, text, keys, hint, foot) {
+  const el = $('#taskbar'); if (!el) return;
+  if (key == null) { el.hidden = true; tbKey = null; return; }
+  el.innerHTML = `<p class="tl">${esc(label)}</p><p class="tt">${text}</p>${keys ? `<p class="tk">${keys}</p>` : ''}${hint || ''}${foot ? `<p class="tf">${foot}</p>` : ''}`;
+  el.hidden = false;
+  if (key !== tbKey) { tbKey = key; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 }
 function renderTask() {
   const t = run.task; if (!t) return;
@@ -228,6 +236,7 @@ function renderTask() {
   const show = t.hinted;
   $('#objs').innerHTML = `<li class="rep"><p class="rl">${label} · ${run.qi + 1}/${n}</p><div class="pb"><i style="width:${Math.round(run.qi / n * 100)}%"></i></div><p class="rn">${esc(d.nombre)}</p><p class="rt">${esc(t.rep.txt)}</p>${show ? `<p class="rk">${kbd(d.teclas)}</p>` : `<p class="hk"><kbd>F1</kbd> ver el atajo${it.mode === 'leccion' || it.mode === 'r1' ? '' : ' (cuenta como fallo)'}</p>`}</li>`;
   $('#rtimer').hidden = !t.limit;
+  taskbar('r' + run.qi + '/' + n, `${label} · ${run.qi + 1}/${n} · ${d.nombre}`, esc(t.rep.txt), show ? kbd(d.teclas) : '', '', show ? '' : `<kbd>F1</kbd> ver el atajo${it.mode === 'leccion' || it.mode === 'r1' ? '' : ' (cuenta como fallo)'}`);
 }
 function repDone(clean, why) {
   const t = run.task; run.task = null; const ms = Date.now() - t.t0;
@@ -252,7 +261,7 @@ function startMission() {
 }
 function nextObj() {
   const d = DAYS[run.di]; run.oi++;
-  if (run.oi >= d.mision.objs.length) { run.mission = false; run.task = null; $('#bruno').hidden = true; $('#kevin').hidden = true; $('#timer').hidden = true; return phaseDone(); }
+  if (run.oi >= d.mision.objs.length) { run.mission = false; run.task = null; taskbar(null); $('#bruno').hidden = true; $('#kevin').hidden = true; $('#timer').hidden = true; return phaseDone(); }
   const o = d.mision.objs[run.oi];
   run.task = { kind: 'obj', o, need: o.need, ok: o.ok, t0: Date.now(), keys: 0, acts: new Set(), hintLvl: 0, autoHint: false, busy: false };
   if (o.pre) o.pre();
@@ -270,6 +279,11 @@ function renderObjs() {
     return `<li class="cur"><b>${j + 1}.</b> ${esc(o.txt)}${o.maxKeys ? ` <small class="mk">(máx. ${o.maxKeys} pulsaciones · llevas ${t ? t.keys : 0})</small>` : ''}${hints}<p class="hk">${lvl < 3 ? `<kbd>F1</kbd> pista ${lvl + 1}/3${lvl ? ' (−' + [15, 40][lvl - 1] + ' pts)' : ''}` : 'Pista completa'}</p></li>`;
   }).join('');
   const cur = $('#objs .cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+  const o = objs[run.oi]; if (o) {
+    const lvl = t ? t.hintLvl : 0; const p = o.pista || [];
+    const hint = lvl ? `<p class="th">${lvl === 3 ? kbd(p[2]) : esc(p[lvl - 1])}</p>` : '';
+    taskbar('o' + run.di + '/' + run.oi, `Misión · ${run.oi + 1}/${objs.length}`, esc(o.txt) + (o.maxKeys ? ` <small>(máx. ${o.maxKeys} pulsaciones · llevas ${t ? t.keys : 0})</small>` : ''), '', hint, lvl < 3 ? `<kbd>F1</kbd> pista ${lvl + 1}/3` : '');
+  }
 }
 function completeObj(o) {
   const t = run.task; t.busy = true;
@@ -366,7 +380,7 @@ function practiceShell(title, hora) {
   screen = 'play'; $('#title').hidden = true; $('#play').hidden = false;
   run = { di: -1, ph: 0, phase: 'extra', score: 0, mouse: 0, hints: 0, start: Date.now(), bruno: 0, badSaid: {}, dayStats: {}, rnd: window.RNG(Date.now() % 1e9), noEff: 0, maxScore: 0 };
   $('#hud-ch').textContent = title; $('#phase').textContent = PH_NAME.extra;
-  $('#chat').innerHTML = ''; $('#objs').innerHTML = ''; $('#klog').innerHTML = '';
+  $('#chat').innerHTML = ''; $('#objs').innerHTML = ''; $('#klog').innerHTML = ''; taskbar(null);
   $('#bruno').hidden = true; $('#timer').hidden = true; $('#kevin').hidden = true; $('#play').classList.remove('alarm', 'boss');
   $('#me').innerHTML = portrait('tu', 'neutral'); hud(); startClock(hora);
 }
