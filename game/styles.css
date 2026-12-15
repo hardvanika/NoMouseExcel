@@ -26,8 +26,9 @@ kbd{display:inline-block;font:700 12px/1 "Segoe UI","Segoe UI Variable",system-u
 
 /* ---------- partida ---------- */
 #play{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px;background:var(--paper)}
-#play.alarm #xlhost{box-shadow:inset 0 0 0 4px rgba(192,57,43,.6)}
-#xlhost{height:100%;overflow:hidden;position:relative}
+#play.alarm #sheetcol{box-shadow:inset 0 0 0 4px rgba(192,57,43,.6)}
+#sheetcol{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%}
+#xlhost{flex:1;min-height:0;overflow:hidden;position:relative}
 @media (max-width:900px){#play{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 300px}}
 
 /* HUD */
@@ -213,3 +214,14 @@ kbd{display:inline-block;font:700 12px/1 "Segoe UI","Segoe UI Variable",system-u
 @keyframes flashup{0%{opacity:0;transform:translate(-50%,-30%)}20%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-80%)}}
 .worst{background:#fff7e0;border-left:4px solid var(--amber);padding:8px 10px;font-size:14px}
 table.rec{border-collapse:collapse;margin:10px 0;font-size:15px}table.rec td{padding:4px 14px 4px 0;border-bottom:1px solid #ddd}table.rec td+td{font-weight:700;text-align:right}
+
+/* Barra del reto: arriba y centrada sobre la hoja */
+#taskbar{flex:none;background:var(--navy);color:#fff;border-bottom:3px solid var(--amber);padding:10px 20px 12px;text-align:center;font-family:"Segoe UI","Segoe UI Variable",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+#taskbar .tl{margin:0;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#b8c3d9}
+#taskbar .tt{margin:4px auto 0;max-width:900px;font-size:20px;line-height:1.35;font-weight:600}
+#taskbar .tt small{font-size:13px;font-weight:400;color:#ffe1a8}
+#taskbar .tk{margin:8px 0 0;font-size:14px;color:#e9edf5}#taskbar .tk kbd{font-size:14px;padding:3px 8px}
+#taskbar .th{margin:6px auto 0;max-width:900px;font-size:14px;color:#ffe1a8}
+#taskbar .tf{margin:6px 0 0;font-size:12px;color:#b8c3d9}#taskbar .tf kbd{font-size:11px;padding:1px 5px}
+#taskbar.pop{animation:tbpop .45s ease-out}
+@keyframes tbpop{0%{background:var(--amber);color:var(--ink)}100%{background:var(--navy);color:#fff}}

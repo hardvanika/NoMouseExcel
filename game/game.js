@@ -51,15 +51,16 @@ const shuffle = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j =
 
 /* ---------------- pantalla de título ---------------- */
 const nextDay = () => Math.min(save.unlocked, DAYS.length - 1);
+const openUpTo = () => Math.max(save.unlocked, 1); /* el Día 1 (lo básico) se puede saltar */
 const MENU = [
   { t: () => { const d = DAYS[nextDay()]; const ph = save.phase[d.id]; return save.unlocked === 0 && !ph ? 'Empezar: Día 1 (lunes)' : save.unlocked >= DAYS.length ? 'Volver a jugar el Día 10' : `Continuar: ${d.n} (${d.dia})${ph ? ' · ' + PH_NAME[PHASES[ph]] : ''}`; }, f: () => startDay(nextDay(), save.phase[DAYS[nextDay()].id] || 0) },
-  { t: () => 'Elegir día', f: () => dayPicker() },
+  { t: () => save.unlocked === 0 && !save.phase.d1 ? 'Saltar el Día 1 (lo básico) y empezar el Día 2' : 'Elegir día', f: () => { if (save.unlocked === 0 && !save.phase.d1) { startDay(1, save.phase.d2 || 0); return; } dayPicker(); } },
   { t: () => 'Repaso libre (el café de las seis)', f: () => { if (!unlockedDrills().length) { toast('Juega antes la lección del Día 1.'); return; } startFree(); } },
   { t: () => 'Chuleta de atajos (Excel en español)', f: () => cheatSheet() },
   { t: () => 'Pantalla completa (captura Ctrl+N, Ctrl+T y Ctrl+AvPág)', f: () => fullscreen() },
 ];
 function showTitle() {
-  screen = 'title'; stopClock(); run = null; $('#play').hidden = true; $('#title').hidden = false;
+  screen = 'title'; stopClock(); run = null; taskbar(null); $('#play').hidden = true; $('#title').hidden = false;
   $('#menu').innerHTML = MENU.map((m, i) => `<li class="${i === menuI ? 'on' : ''}">${esc(m.t())}</li>`).join('');
   $('#focusnote').hidden = document.hasFocus();
 }
@@ -86,13 +87,13 @@ function closeOverlay() { $('#overlay').hidden = true; overlay = null; XL.paused
 function dayPicker() {
   let i = nextDay();
   const paint = () => openOverlay(`<div class="card"><h2>Elegir día</h2><ul class="picker">${DAYS.map((d, j) => {
-    const lock = j > save.unlocked; const best = save.best[d.id]; const ph = save.phase[d.id];
+    const lock = j > openUpTo(); const best = save.best[d.id]; const ph = save.phase[d.id];
     return `<li class="${j === i ? 'on' : ''} ${lock ? 'lock' : ''}"><span class="h">${d.hora}</span><b>${esc(d.n)} · ${esc(d.dia)} · ${esc(d.titulo)}</b><span class="s">${lock ? 'bloqueado' : ph ? 'a medias: ' + PH_NAME[PHASES[ph]] : best != null ? best + ' pts' : ''}</span></li>`;
   }).join('')}</ul><p class="dk">↑↓ elegir · Enter jugar · H horas extra (días terminados) · Esc volver</p></div>`, e => {
     if (e.key === 'ArrowDown') { i = (i + 1) % DAYS.length; paint(); } else if (e.key === 'ArrowUp') { i = (i - 1 + DAYS.length) % DAYS.length; paint(); }
     else if (e.key === 'Escape') { closeOverlay(); showTitle(); }
     else if (e.key.toLowerCase() === 'h') { if (!save.done[DAYS[i].id] || !DAYS[i].drills.length) { toast('Las horas extra se abren al terminar el día (y el Día 10 no tiene drills propios).'); return; } closeOverlay(); startExtra(i); }
-    else if (e.key === 'Enter') { if (i > save.unlocked) { toast('Termina antes el día anterior.'); return; } closeOverlay(); startDay(i, save.phase[DAYS[i].id] || 0); }
+    else if (e.key === 'Enter') { if (i > openUpTo()) { toast('Termina antes el día anterior.'); return; } closeOverlay(); startDay(i, save.phase[DAYS[i].id] || 0); }
   });
   paint();
 }
@@ -163,7 +164,7 @@ function startDay(di, ph) {
   screen = 'play'; $('#title').hidden = true; $('#play').hidden = false;
   run = { di, ph: ph || 0, score: (ph && save.partial[d.id]) || 0, mouse: 0, hints: 0, start: Date.now(), bruno: 0, badSaid: {}, dayStats: {}, rnd: window.RNG(Date.now() % 1e9), noEff: 0, maxScore: 0, kevinP: 0 };
   $('#hud-ch').textContent = `${d.n} · ${d.dia} · ${d.titulo}`;
-  $('#chat').innerHTML = ''; $('#objs').innerHTML = ''; $('#klog').innerHTML = '';
+  $('#chat').innerHTML = ''; $('#objs').innerHTML = ''; $('#klog').innerHTML = ''; taskbar(null);
   $('#bruno').hidden = true; $('#timer').hidden = true; $('#kevin').hidden = true;
   $('#play').classList.toggle('alarm', !!d.alarma); $('#play').classList.toggle('boss', !!d.jefe);
   $('#me').innerHTML = portrait('tu', d.cara);
@@ -188,10 +189,10 @@ function runPhase() {
   }
   if (ph === 'drills') {
     if (d.repasoLargo) { const ids = unlockedDrills(9); const q = weightedPick(ids, d.repasoLargo, run.rnd).map(id => ({ id, mode: 'cafe' })); return interstitial('Repaso general', `Sin lección: ${q.length} retos de los nueve días. Los que más has fallado salen más.`, () => runQueue(q, phaseDone)); }
-    const ids = d.drills; const reps = id => DR[id].reps || 5;
-    const r1 = []; ids.forEach(id => { for (let k = 0; k < reps(id); k++) r1.push({ id, mode: 'r1' }); });
-    const r2 = shuffle(ids.flatMap(id => Array.from({ length: reps(id) }, () => ({ id, mode: 'r2' }))), run.rnd);
-    const r3 = shuffle(ids.flatMap(id => Array.from({ length: reps(id) }, () => ({ id, mode: 'r3' }))), run.rnd);
+    const ids = d.drills; const REPS = { r1: 4, r2: 3, r3: 3 }; const reps = (id, r) => Math.min(DR[id].reps || 5, REPS[r]);
+    const r1 = []; ids.forEach(id => { for (let k = 0; k < reps(id, 'r1'); k++) r1.push({ id, mode: 'r1' }); });
+    const r2 = shuffle(ids.flatMap(id => Array.from({ length: reps(id, 'r2') }, () => ({ id, mode: 'r2' }))), run.rnd);
+    const r3 = shuffle(ids.flatMap(id => Array.from({ length: reps(id, 'r3') }, () => ({ id, mode: 'r3' }))), run.rnd);
     return interstitial('Ronda 1 de 3 · guiada', `Marta te sopla las teclas. ${r1.length} repeticiones, cada una en una hoja distinta.`, () => runQueue(r1, () =>
       interstitial('Ronda 2 de 3 · sin pista', 'Las mismas tareas, mezcladas. Ya no ves las teclas: F1 te las enseña, pero cuenta como fallo.', () => runQueue(r2, () =>
         interstitial('Ronda 3 de 3 · contrarreloj', 'Cada reto tiene tiempo límite. Si se acaba, Marta te dice el atajo y pasas al siguiente.', () => runQueue(r3, phaseDone))))));
@@ -212,13 +213,21 @@ function interstitial(title, txt, go) {
 function runQueue(q, done) { run.queue = q; run.qi = -1; run.qdone = done; run.qstart = Date.now(); run.task = null; nextRep(); }
 function nextRep() {
   run.qi++;
-  if (run.qi >= run.queue.length) { run.task = null; $('#rtimer').hidden = true; return run.qdone(); }
+  if (run.qi >= run.queue.length) { run.task = null; $('#rtimer').hidden = true; taskbar(null); return run.qdone(); }
   const item = run.queue[run.qi], d = DR[item.id];
   const rep = d.gen(window.RNG(Math.floor(run.rnd() * 1e9) + run.qi));
   XL.load(rep.spec); if (rep.pre) rep.pre();
   run.task = { kind: 'rep', item, d, rep, need: rep.need, needAll: d.needAll || rep.needAll, ok: rep.ok, t0: Date.now(), keys: 0, hinted: item.mode === 'leccion' || item.mode === 'r1', acts: new Set(), limit: item.mode === 'r3' ? d.t : item.mode === 'extra' ? 0 : 0, hintUsed: false, timedOut: false };
   if (item.mode === 'leccion' && item.intro) chat(item.who, item.intro);
   renderTask(); setTimeout(check, 0);
+}
+let tbKey = null;
+function taskbar(key, label, text, keys, hint, foot) {
+  const el = $('#taskbar'); if (!el) return;
+  if (key == null) { el.hidden = true; tbKey = null; return; }
+  el.innerHTML = `<p class="tl">${esc(label)}</p><p class="tt">${text}</p>${keys ? `<p class="tk">${keys}</p>` : ''}${hint || ''}${foot ? `<p class="tf">${foot}</p>` : ''}`;
+  el.hidden = false;
+  if (key !== tbKey) { tbKey = key; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 }
 function renderTask() {
   const t = run.task; if (!t) return;
@@ -228,6 +237,7 @@ function renderTask() {
   const show = t.hinted;
   $('#objs').innerHTML = `<li class="rep"><p class="rl">${label} · ${run.qi + 1}/${n}</p><div class="pb"><i style="width:${Math.round(run.qi / n * 100)}%"></i></div><p class="rn">${esc(d.nombre)}</p><p class="rt">${esc(t.rep.txt)}</p>${show ? `<p class="rk">${kbd(d.teclas)}</p>` : `<p class="hk"><kbd>F1</kbd> ver el atajo${it.mode === 'leccion' || it.mode === 'r1' ? '' : ' (cuenta como fallo)'}</p>`}</li>`;
   $('#rtimer').hidden = !t.limit;
+  taskbar('r' + run.qi + '/' + n, `${label} · ${run.qi + 1}/${n} · ${d.nombre}`, esc(t.rep.txt), show ? kbd(d.teclas) : '', '', show ? '' : `<kbd>F1</kbd> ver el atajo${it.mode === 'leccion' || it.mode === 'r1' ? '' : ' (cuenta como fallo)'}`);
 }
 function repDone(clean, why) {
   const t = run.task; run.task = null; const ms = Date.now() - t.t0;
@@ -252,7 +262,7 @@ function startMission() {
 }
 function nextObj() {
   const d = DAYS[run.di]; run.oi++;
-  if (run.oi >= d.mision.objs.length) { run.mission = false; run.task = null; $('#bruno').hidden = true; $('#kevin').hidden = true; $('#timer').hidden = true; return phaseDone(); }
+  if (run.oi >= d.mision.objs.length) { run.mission = false; run.task = null; taskbar(null); $('#bruno').hidden = true; $('#kevin').hidden = true; $('#timer').hidden = true; return phaseDone(); }
   const o = d.mision.objs[run.oi];
   run.task = { kind: 'obj', o, need: o.need, ok: o.ok, t0: Date.now(), keys: 0, acts: new Set(), hintLvl: 0, autoHint: false, busy: false };
   if (o.pre) o.pre();
@@ -270,6 +280,11 @@ function renderObjs() {
     return `<li class="cur"><b>${j + 1}.</b> ${esc(o.txt)}${o.maxKeys ? ` <small class="mk">(máx. ${o.maxKeys} pulsaciones · llevas ${t ? t.keys : 0})</small>` : ''}${hints}<p class="hk">${lvl < 3 ? `<kbd>F1</kbd> pista ${lvl + 1}/3${lvl ? ' (−' + [15, 40][lvl - 1] + ' pts)' : ''}` : 'Pista completa'}</p></li>`;
   }).join('');
   const cur = $('#objs .cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+  const o = objs[run.oi]; if (o) {
+    const lvl = t ? t.hintLvl : 0; const p = o.pista || [];
+    const hint = lvl ? `<p class="th">${lvl === 3 ? kbd(p[2]) : esc(p[lvl - 1])}</p>` : '';
+    taskbar('o' + run.di + '/' + run.oi, `Misión · ${run.oi + 1}/${objs.length}`, esc(o.txt) + (o.maxKeys ? ` <small>(máx. ${o.maxKeys} pulsaciones · llevas ${t ? t.keys : 0})</small>` : ''), '', hint, lvl < 3 ? `<kbd>F1</kbd> pista ${lvl + 1}/3` : '');
+  }
 }
 function completeObj(o) {
   const t = run.task; t.busy = true;
@@ -366,7 +381,7 @@ function practiceShell(title, hora) {
   screen = 'play'; $('#title').hidden = true; $('#play').hidden = false;
   run = { di: -1, ph: 0, phase: 'extra', score: 0, mouse: 0, hints: 0, start: Date.now(), bruno: 0, badSaid: {}, dayStats: {}, rnd: window.RNG(Date.now() % 1e9), noEff: 0, maxScore: 0 };
   $('#hud-ch').textContent = title; $('#phase').textContent = PH_NAME.extra;
-  $('#chat').innerHTML = ''; $('#objs').innerHTML = ''; $('#klog').innerHTML = '';
+  $('#chat').innerHTML = ''; $('#objs').innerHTML = ''; $('#klog').innerHTML = ''; taskbar(null);
   $('#bruno').hidden = true; $('#timer').hidden = true; $('#kevin').hidden = true; $('#play').classList.remove('alarm', 'boss');
   $('#me').innerHTML = portrait('tu', 'neutral'); hud(); startClock(hora);
 }

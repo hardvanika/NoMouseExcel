@@ -8,7 +8,7 @@ la compra de Churros Ferrán S.A., y alguien te ha escondido el ratón.
 Abre `index.html` en Chrome o Edge (sin servidor: es HTML + JS estático). Haz un clic para dar foco a la
 página y a partir de ahí todo es teclado. Los clics sobre la hoja se bloquean y cuentan como «intentos de ratón».
 
-Hay **10 días** (uno por día laborable, 20-30 minutos cada uno). Cada día sigue el mismo ritmo:
+Hay **10 días** (uno por día laborable, unos 15-20 minutos cada uno). El Día 1 es lo básico y se puede saltar desde el menú. Cada día sigue el mismo ritmo:
 
 1. **Encargo**: la escena del día.
 2. **Lección**: cada atajo nuevo una vez, con las teclas a la vista.
