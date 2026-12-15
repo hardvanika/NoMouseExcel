@@ -51,9 +51,10 @@ const shuffle = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j =
 
 /* ---------------- pantalla de título ---------------- */
 const nextDay = () => Math.min(save.unlocked, DAYS.length - 1);
+const openUpTo = () => Math.max(save.unlocked, 1); /* el Día 1 (lo básico) se puede saltar */
 const MENU = [
   { t: () => { const d = DAYS[nextDay()]; const ph = save.phase[d.id]; return save.unlocked === 0 && !ph ? 'Empezar: Día 1 (lunes)' : save.unlocked >= DAYS.length ? 'Volver a jugar el Día 10' : `Continuar: ${d.n} (${d.dia})${ph ? ' · ' + PH_NAME[PHASES[ph]] : ''}`; }, f: () => startDay(nextDay(), save.phase[DAYS[nextDay()].id] || 0) },
-  { t: () => 'Elegir día', f: () => dayPicker() },
+  { t: () => save.unlocked === 0 && !save.phase.d1 ? 'Saltar el Día 1 (lo básico) y empezar el Día 2' : 'Elegir día', f: () => { if (save.unlocked === 0 && !save.phase.d1) { startDay(1, save.phase.d2 || 0); return; } dayPicker(); } },
   { t: () => 'Repaso libre (el café de las seis)', f: () => { if (!unlockedDrills().length) { toast('Juega antes la lección del Día 1.'); return; } startFree(); } },
   { t: () => 'Chuleta de atajos (Excel en español)', f: () => cheatSheet() },
   { t: () => 'Pantalla completa (captura Ctrl+N, Ctrl+T y Ctrl+AvPág)', f: () => fullscreen() },
@@ -86,13 +87,13 @@ function closeOverlay() { $('#overlay').hidden = true; overlay = null; XL.paused
 function dayPicker() {
   let i = nextDay();
   const paint = () => openOverlay(`<div class="card"><h2>Elegir día</h2><ul class="picker">${DAYS.map((d, j) => {
-    const lock = j > save.unlocked; const best = save.best[d.id]; const ph = save.phase[d.id];
+    const lock = j > openUpTo(); const best = save.best[d.id]; const ph = save.phase[d.id];
     return `<li class="${j === i ? 'on' : ''} ${lock ? 'lock' : ''}"><span class="h">${d.hora}</span><b>${esc(d.n)} · ${esc(d.dia)} · ${esc(d.titulo)}</b><span class="s">${lock ? 'bloqueado' : ph ? 'a medias: ' + PH_NAME[PHASES[ph]] : best != null ? best + ' pts' : ''}</span></li>`;
   }).join('')}</ul><p class="dk">↑↓ elegir · Enter jugar · H horas extra (días terminados) · Esc volver</p></div>`, e => {
     if (e.key === 'ArrowDown') { i = (i + 1) % DAYS.length; paint(); } else if (e.key === 'ArrowUp') { i = (i - 1 + DAYS.length) % DAYS.length; paint(); }
     else if (e.key === 'Escape') { closeOverlay(); showTitle(); }
     else if (e.key.toLowerCase() === 'h') { if (!save.done[DAYS[i].id] || !DAYS[i].drills.length) { toast('Las horas extra se abren al terminar el día (y el Día 10 no tiene drills propios).'); return; } closeOverlay(); startExtra(i); }
-    else if (e.key === 'Enter') { if (i > save.unlocked) { toast('Termina antes el día anterior.'); return; } closeOverlay(); startDay(i, save.phase[DAYS[i].id] || 0); }
+    else if (e.key === 'Enter') { if (i > openUpTo()) { toast('Termina antes el día anterior.'); return; } closeOverlay(); startDay(i, save.phase[DAYS[i].id] || 0); }
   });
   paint();
 }
@@ -188,10 +189,10 @@ function runPhase() {
   }
   if (ph === 'drills') {
     if (d.repasoLargo) { const ids = unlockedDrills(9); const q = weightedPick(ids, d.repasoLargo, run.rnd).map(id => ({ id, mode: 'cafe' })); return interstitial('Repaso general', `Sin lección: ${q.length} retos de los nueve días. Los que más has fallado salen más.`, () => runQueue(q, phaseDone)); }
-    const ids = d.drills; const reps = id => DR[id].reps || 5;
-    const r1 = []; ids.forEach(id => { for (let k = 0; k < reps(id); k++) r1.push({ id, mode: 'r1' }); });
-    const r2 = shuffle(ids.flatMap(id => Array.from({ length: reps(id) }, () => ({ id, mode: 'r2' }))), run.rnd);
-    const r3 = shuffle(ids.flatMap(id => Array.from({ length: reps(id) }, () => ({ id, mode: 'r3' }))), run.rnd);
+    const ids = d.drills; const REPS = { r1: 4, r2: 3, r3: 3 }; const reps = (id, r) => Math.min(DR[id].reps || 5, REPS[r]);
+    const r1 = []; ids.forEach(id => { for (let k = 0; k < reps(id, 'r1'); k++) r1.push({ id, mode: 'r1' }); });
+    const r2 = shuffle(ids.flatMap(id => Array.from({ length: reps(id, 'r2') }, () => ({ id, mode: 'r2' }))), run.rnd);
+    const r3 = shuffle(ids.flatMap(id => Array.from({ length: reps(id, 'r3') }, () => ({ id, mode: 'r3' }))), run.rnd);
     return interstitial('Ronda 1 de 3 · guiada', `Marta te sopla las teclas. ${r1.length} repeticiones, cada una en una hoja distinta.`, () => runQueue(r1, () =>
       interstitial('Ronda 2 de 3 · sin pista', 'Las mismas tareas, mezcladas. Ya no ves las teclas: F1 te las enseña, pero cuenta como fallo.', () => runQueue(r2, () =>
         interstitial('Ronda 3 de 3 · contrarreloj', 'Cada reto tiene tiempo límite. Si se acaba, Marta te dice el atajo y pasas al siguiente.', () => runQueue(r3, phaseDone))))));
