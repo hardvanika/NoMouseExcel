@@ -24,6 +24,26 @@ atajos desbloqueados.
 - `F1` pista · `Mayús+F1` pausa (permite saltar un reto) · suelta `Alt` para ver las KeyTips.
 - El progreso se guarda en el navegador (localStorage) al acabar cada fase.
 
+## Plan para el examen MO-230
+Los 10 días están alineados con el examen **MO-230 · Microsoft Office Specialist: Excel for Business Finance Associate**
+(temario oficial: preparar datos financieros, análisis financiero, préstamos e inversiones y previsiones). Desde el menú,
+«Plan MO-230» muestra el calendario (una sesión por día laborable del 18 de diciembre al 5 de enero, sin sesión el 22),
+qué parte del temario cubre cada día y qué conviene repasar en Excel real porque el juego no lo simula
+(Power Query, validación de datos, protección, Hoja de previsión, Buscar objetivo, bonos…).
+
+| Sesión | Día del juego | Temario MO-230 | Fórmulas nuevas |
+|---|---|---|---|
+| vie 18 dic | 1 · Escritorio sin ratón | Preparar datos: moverse, importar/exportar | |
+| lun 21 dic | 2 · Comps al amanecer | Limpiar y rellenar datos | |
+| mié 23 dic | 3 · Azul banca | Formato coherente y presentación | |
+| jue 24 dic | 4 · Almuerzo en la mesa | Análisis con fórmulas | SUMAR.SI, CONTAR.SI, BUSCARX |
+| lun 28 dic | 5 · El modelo operativo | Limpiar filas/columnas; análisis horizontal y vertical | |
+| mar 29 dic | 6 · El balance no cuadra | Auditoría, ratios, presupuesto contra real | SI con ABS para marcar desviaciones |
+| mié 30 dic | 7 · El data room | Ordenar, filtrar, texto e integridad de datos | ESPACIOS, MAYUSC, IZQUIERDA, DERECHA, CONTARA, CONTAR.BLANCO |
+| jue 31 dic | 8 · La DCF de medianoche | Préstamos, inversiones y análisis Y si | PAGO, PAGOINT, PAGOPRIN, NPER, VF, VA, VNA, TIR |
+| lun 4 ene | 9 · El pitch book | Proyecciones de crecimiento y gráficos | |
+| mar 5 ene | 10 · Los comentarios del MD | Simulacro final | |
+
 ## Atajos y navegador
 El juego enseña los atajos del Excel en español: Ctrl+N negrita, Ctrl+K cursiva, Ctrl+E seleccionar,
 Ctrl+J rellenar abajo, Ctrl+D a la derecha, Ctrl+G guardar, Ctrl+I/F5 ir a, Ctrl+B buscar, Ctrl+L reemplazar,
@@ -53,6 +73,6 @@ coincide con tu Excel, se corrige en `game/keytips.js` y todo el juego la usa.
   esquema, paneles inmovilizados, gráficos, tabla de datos).
 - `game/keytips.js`: cinta y KeyTips.
 - `game/drills.js`: biblioteca de drills (cada uno genera una hoja distinta en cada repetición).
-- `game/days.js`: los 10 días (escenas, lección, drills, misión, café) y los finales.
+- `game/days.js`: los 10 días (escenas, lección, drills, misión, café), su fecha y temario MO-230 (`EXAMEN`, `mo230`) y los finales.
 - `game/game.js`: flujo de fases, chat, pistas, puntuación, repaso ponderado, bloqueo del ratón y guardado.
 - `game/personajes/`: personajes SVG.
