@@ -116,10 +116,22 @@ const FCF = [44, 50, 57, 64, 72];
 function evAt(w, g) { let pv = 0; FCF.forEach((f, i) => { pv += f / Math.pow(1 + w, i + 1); }); return pv + FCF[4] * (1 + g) / (w - g) / Math.pow(1 + w, 5); }
 
 /* =========================================================================================== */
+/* Plan MO-230 (Microsoft Office Specialist: Excel for Business Finance Associate). Temario oficial:
+   arch-center.azureedge.net/Credentials/exam-mo-230-mos-excel-for-business-finance-associate.pdf
+   Cada día tiene fecha real (una sesión por día laborable hasta el examen, saltando el 22 por el PL-900),
+   lo que cubre del temario y lo que hay que repasar en Excel real porque el juego no lo simula. */
+window.EXAMEN = { codigo: 'MO-230', nombre: 'Excel for Business Finance Associate', fecha: '2027-01-06', fechaTxt: 'mié 6 ene',
+  areas: [
+    ['1. Preparar datos financieros', 'Importar y exportar · limpiar (duplicados, filas y columnas, formato) · validación y protección · funciones de texto y fecha, relleno'],
+    ['2. Análisis financiero', 'Análisis horizontal y vertical · presupuesto contra real · ratios y valor temporal del dinero · auditoría de fórmulas'],
+    ['3. Préstamos e inversiones', 'PAGO y cuadro de amortización · escenarios de préstamo · precio y rendimiento de bonos · valoración de acciones'],
+    ['4. Previsiones', 'Hoja de previsión · tasas de crecimiento · análisis Y si · presupuesto de caja · gráficos, dashboards y accesibilidad'],
+  ] };
 window.DAYS = [
 /* ===================== DÍA 1 ===================== */
 {
-  id: 'd1', n: 'Día 1', dia: 'lunes', hora: '08:47', titulo: 'Escritorio sin ratón', cara: 'panico',
+  id: 'd1', fecha: '2026-12-18', fechaTxt: 'vie 18 dic', mo230: {"area": "1. Preparar datos", "cubre": ["Moverse por libros heredados (Ir a, Ctrl+Flecha)", "Importar y exportar: Archivo > Guardar como (F12) en CSV, PDF y .xlsx"], "repasar": ["Datos > Obtener datos desde texto/CSV y web (Power Query)"]},
+  n: 'Día 1', dia: 'lunes', hora: '08:47', titulo: 'Escritorio sin ratón', cara: 'panico',
   escena: [
     ['narrador', 'Lunes. El ascensor se abre en la planta 14 de Bastida & Llorente Partners, Paseo de la Castellana. Primer día como 1st Year Analyst en M&A.'],
     ['narrador', 'En tu mesa: el cable del ratón cortado limpiamente y un pósit. «Los analistas de verdad no usan ratón. Bienvenido. Te lo devolvemos en dos semanas. — El equipo».'],
@@ -171,7 +183,8 @@ window.DAYS = [
 },
 /* ===================== DÍA 2 ===================== */
 {
-  id: 'd2', n: 'Día 2', dia: 'martes', hora: '09:30', titulo: 'Comps al amanecer', cara: 'neutral', kevin: true,
+  id: 'd2', fecha: '2026-12-21', fechaTxt: 'lun 21 dic', mo230: {"area": "1. Preparar datos", "cubre": ["Limpiar datos: eliminar filas duplicadas", "Transformar: Rellenar abajo/derecha (Ctrl+J / Ctrl+D) y series"], "repasar": ["Datos > Quitar duplicados", "Inicio > Rellenar > Series y Datos > Relleno rápido"]},
+  n: 'Día 2', dia: 'martes', hora: '09:30', titulo: 'Comps al amanecer', cara: 'neutral', kevin: true,
   escena: [
     ['narrador', 'Marta te pasa la tabla de 12 comparables: Gofres Bravo, Masas del Norte, Panadería Industrial Lusitana… Está hecha un desastre.'],
     ['marta', 'Filas duplicadas, el EBITDA pegado donde no toca y faltan fórmulas. Límpiala.'],
@@ -218,7 +231,8 @@ window.DAYS = [
 },
 /* ===================== DÍA 3 ===================== */
 {
-  id: 'd3', n: 'Día 3', dia: 'miércoles', hora: '11:00', titulo: 'Azul banca', cara: 'panico', bruno: true,
+  id: 'd3', fecha: '2026-12-23', fechaTxt: 'mié 23 dic', mo230: {"area": "1. Preparar datos · 4. Presentar", "cubre": ["Formato coherente: número, moneda, porcentaje, bordes, Ctrl+1", "Formato de estados financieros para presentar"], "repasar": ["Estilos de celda y Copiar formato"]},
+  n: 'Día 3', dia: 'miércoles', hora: '11:00', titulo: 'Azul banca', cara: 'panico', bruno: true,
   escena: [
     ['narrador', 'Bruno Alcázar, «el Tiburón», aparece detrás de tu silla sin hacer ruido. Mira la tabla de comps cinco segundos eternos.'],
     ['bruno', 'Inputs en azul. Fórmulas en negro. Números con separador de miles. Porcentajes con un decimal. Diez minutos.'],
@@ -262,7 +276,8 @@ window.DAYS = [
 },
 /* ===================== DÍA 4 ===================== */
 {
-  id: 'd4', n: 'Día 4', dia: 'jueves', hora: '13:30', titulo: 'Almuerzo en la mesa', cara: 'neutral',
+  id: 'd4', fecha: '2026-12-24', fechaTxt: 'jue 24 dic', mo230: {"area": "2. Análisis financiero", "cubre": ["Referencias absolutas y mixtas (F4)", "SUMA, PROMEDIO, MAX, MIN, MEDIANA", "SUMAR.SI, CONTAR.SI y BUSCARX"], "repasar": ["SUMAR.SI.CONJUNTO, CONTAR.SI.CONJUNTO, INDICE+COINCIDIR"]},
+  n: 'Día 4', dia: 'jueves', hora: '13:30', titulo: 'Almuerzo en la mesa', cara: 'neutral',
   escena: [
     ['narrador', 'Llega una ensalada triste que alguien pidió por ti.'],
     ['marta', 'Quiero los múltiplos de los comps mientras comes. Si se te mueve una referencia al arrastrar, F4. Fija la celda con dólares.'],
@@ -276,8 +291,11 @@ window.DAYS = [
     ['marta', 'Mayús+F3 abre Insertar función. Para cuando no te acuerdes de cómo se escribe MEDIANA.', 'insertar-funcion'],
     ['marta', 'Ctrl+º enseña todas las fórmulas de golpe (Ctrl+` en teclado inglés). Otra vez, y vuelven los números.', 'ver-formulas'],
     ['marta', 'Y F2 para entrar en una fórmula y arreglarla sin reescribirla.', 'f2-corregir'],
+    ['marta', 'Examen MO-230, parte de análisis con fórmulas. SUMAR.SI suma solo lo que cumple un criterio: el saldo de una cuenta, las ventas de una ciudad.', 'sumar-si'],
+    ['marta', 'CONTAR.SI cuenta lo que cumple un criterio. Los criterios con operador van entre comillas: ">500".', 'contar-si'],
+    ['marta', 'BUSCARX: buscas un valor en una columna y te traes el de otra. Olvídate de BUSCARV.', 'buscarx'],
   ],
-  drills: ['f4-absoluta', 'f4-mixta', 'senalar', 'autosuma', 'insertar-funcion', 'ver-formulas', 'f2-corregir'],
+  drills: ['f4-absoluta', 'f4-mixta', 'senalar', 'autosuma', 'insertar-funcion', 'ver-formulas', 'f2-corregir', 'sumar-si', 'contar-si', 'buscarx'],
   mision: {
     intro: [['marta', 'Tienes los comps formateados de ayer. Múltiplos, media y mediana. La ensalada puede esperar.']],
     setup: () => { const c = comps('fmt'); Object.assign(c, { K2: { v: 'Ajuste por tamaño', al: 'r' }, L2: { v: '-10%', color: BLUE, nf: { t: 'pct', d: 0 } }, I3: { v: 'Múlt. ajustado', b: true, al: 'r' }, J3: { v: 'EV/Ventas', b: true, al: 'r' }, A16: { v: 'Total', b: true }, A18: { v: 'Mediana', b: true } });
@@ -307,7 +325,8 @@ window.DAYS = [
 },
 /* ===================== DÍA 5 ===================== */
 {
-  id: 'd5', n: 'Día 5', dia: 'viernes', hora: '16:00', titulo: 'El modelo operativo', cara: 'neutral',
+  id: 'd5', fecha: '2026-12-28', fechaTxt: 'lun 28 dic', mo230: {"area": "1. Preparar datos · 2. Análisis financiero", "cubre": ["Ocultar, eliminar e insertar filas y columnas", "Estructura del P&L para análisis horizontal (año contra año) y vertical (% sobre ventas)"], "repasar": ["Proteger hoja, celdas y libro (Revisar > Proteger hoja)"]},
+  n: 'Día 5', dia: 'viernes', hora: '16:00', titulo: 'El modelo operativo', cara: 'neutral',
   escena: [
     ['narrador', 'Viernes por la tarde. Bruno quiere la cuenta de resultados de Churros Ferrán proyectada, con los trimestres agrupados.'],
     ['bruno', 'Falta el coste del aceite. ¿Cómo vas a modelizar churros sin aceite?'],
@@ -357,7 +376,8 @@ window.DAYS = [
 },
 /* ===================== DÍA 6 ===================== */
 {
-  id: 'd6', n: 'Día 6', dia: 'lunes', hora: '19:30', titulo: 'El balance no cuadra', cara: 'panico', alarma: true,
+  id: 'd6', fecha: '2026-12-29', fechaTxt: 'mar 29 dic', mo230: {"area": "2. Análisis financiero", "cubre": ["Auditoría de fórmulas: precedentes, dependientes, Ir a", "Ratios financieros", "Presupuesto contra real y marcar desviaciones con SI"], "repasar": ["Comprobación de errores y Evaluar fórmula (Fórmulas > Auditoría)", "Formato condicional para marcar desviaciones"]},
+  n: 'Día 6', dia: 'lunes', hora: '19:30', titulo: 'El balance no cuadra', cara: 'panico', alarma: true,
   escena: [
     ['narrador', 'Segundo lunes. La oficina se vacía. Don Ignacio ha abierto el modelo desde el taxi: la comprobación del balance, que debería ser cero, dice 4.217.'],
     ['ignacio', 'EL BALANCE NO CUADRA. 4.217. ¿POR QUÉ.', true],
@@ -373,8 +393,11 @@ window.DAYS = [
     ['marta', 'Ctrl+L reemplaza. Todo de golpe.', 'reemplazar'],
     ['marta', 'La cinta de Fórmulas dibuja flechas de precedentes. Muy de detective.', 'rastrear'],
     ['marta', 'Y desde la misma cinta, se quitan.', 'quitar-flechas'],
+    ['marta', 'Mientras cuadras el balance: ratios. Liquidez = activo corriente / pasivo corriente. Señala las celdas con flechas.', 'ratio'],
+    ['marta', 'Análisis de desviaciones: (real − presupuesto) / presupuesto. Una fórmula y Ctrl+J para el resto.', 'desviacion'],
+    ['marta', 'Y las que se pasan del umbral, marcadas con SI. ABS para que cuenten también las negativas.', 'marcar-si'],
   ],
-  drills: ['precedentes', 'dependientes', 'ir-a', 'ir-a-nombre', 'buscar', 'reemplazar', 'rastrear', 'quitar-flechas'],
+  drills: ['precedentes', 'dependientes', 'ir-a', 'ir-a-nombre', 'buscar', 'reemplazar', 'rastrear', 'quitar-flechas', 'ratio', 'desviacion', 'marcar-si'],
   mision: {
     intro: [['marta', 'El balance está en la hoja Balance. La comprobación tiene nombre: «Comprobacion».']],
     setup: () => { const c = balanceCells(false); const items = ['Línea de fritura 1', 'Línea de fritura 2', 'Línea de fritura 3', 'Túnel de congelación', 'Envasadora A', 'Envasadora B', 'Cámara frigorífica', 'Nave Getafe', 'Nave Alcalá', 'Furgonetas', 'Carretillas', 'Silo de harina', 'Depósito de aceite', 'Software ERP', 'Oficinas', 'Mobiliario', 'Laboratorio', 'Cinta transportadora', 'Compresores', 'Placas solares', 'Báscula industrial', 'Amasadora', 'Moldes de porra'];
@@ -399,7 +422,8 @@ window.DAYS = [
 },
 /* ===================== DÍA 7 ===================== */
 {
-  id: 'd7', n: 'Día 7', dia: 'martes', hora: '10:00', titulo: 'El data room', cara: 'neutral',
+  id: 'd7', fecha: '2026-12-30', fechaTxt: 'mié 30 dic', mo230: {"area": "1. Preparar datos", "cubre": ["Filtrar, ordenar y tablas", "Funciones de texto: ESPACIOS, MAYUSC, IZQUIERDA, DERECHA", "Integridad: CONTARA, CONTAR.BLANCO"], "repasar": ["Validación de datos (Datos > Validación)", "Texto en columnas (Datos > Texto en columnas)", "Funciones de fecha: AÑO, MES, FECHA, FIN.MES"]},
+  n: 'Día 7', dia: 'martes', hora: '10:00', titulo: 'El data room', cara: 'neutral',
   escena: [
     ['narrador', 'Se abre el data room del vendedor: 300 clientes de Churros Ferrán (bares, churrerías, hoteles y un parque temático), fechas en tres formatos y clientes repetidos.'],
     ['bruno', 'El fondo quiere saber cuánto pesan los diez mayores. Si un solo cliente pesa más del 20 %, eso es un riesgo y va en la página 3.'],
@@ -412,8 +436,11 @@ window.DAYS = [
     ['marta', 'Una tabla de verdad: Ctrl+T en Excel. El navegador se queda Ctrl+T, así que aquí usa la cinta Insertar (o pantalla completa).', 'tabla'],
     ['marta', 'Alt+Enter: salto de línea dentro de la celda.', 'alt-enter'],
     ['marta', 'Mayús+F2: nota en la celda.', 'nota'],
+    ['marta', 'El data room viene sucio. ESPACIOS quita los espacios sobrantes y MAYUSC lo deja todo igual.', 'espacios-mayusc'],
+    ['marta', 'IZQUIERDA y DERECHA sacan trozos de un texto: la cuenta de una referencia, el número de factura.', 'izquierda'],
+    ['marta', 'Integridad de datos: CONTARA cuenta lo que está lleno, CONTAR.BLANCO lo que falta.', 'contara'],
   ],
-  drills: ['filtro', 'filtro-valor', 'ordenar', 'tabla', 'alt-enter', 'nota'],
+  drills: ['filtro', 'filtro-valor', 'ordenar', 'tabla', 'alt-enter', 'nota', 'espacios-mayusc', 'izquierda', 'contara'],
   mision: {
     intro: [['marta', 'El listado está en la hoja Clientes. 300 filas. Ni se te ocurra bajar con la flecha.']],
     setup: () => { const d = dataRoom(); window.__DR = d; const c = d.cells; c.H1 = { v: 'Análisis', b: true }; c.H3 = 'Peso de La Pepa'; return { file: 'Porra_DataRoom_Clientes.xlsx', sheets: [{ name: 'Clientes', rows: d.n + 6, cols: 10, colW: { A: 230, B: 80, C: 96, D: 110, E: 80, F: 90, G: 20, H: 150, I: 80 }, cells: c }], select: 'A1' }; },
@@ -436,7 +463,8 @@ window.DAYS = [
 },
 /* ===================== DÍA 8 ===================== */
 {
-  id: 'd8', n: 'Día 8', dia: 'miércoles', hora: '22:30', titulo: 'La DCF de medianoche', cara: 'agotado',
+  id: 'd8', fecha: '2026-12-31', fechaTxt: 'jue 31 dic', mo230: {"area": "3. Préstamos e inversiones · 4. Previsiones", "cubre": ["PAGO, PAGOINT, PAGOPRIN y NPER: cuadro de amortización", "VF, VA, VNA y TIR", "Análisis Y si: tabla de datos"], "repasar": ["Buscar objetivo y Administrador de escenarios", "PRECIO y RENDTO de bonos; valoración por dividendos (Gordon)"]},
+  n: 'Día 8', dia: 'miércoles', hora: '22:30', titulo: 'La DCF de medianoche', cara: 'agotado',
   escena: [
     ['narrador', 'Solo quedáis tú, Marta y el zumbido del aire acondicionado. Marta pide una DCF en una hoja nueva y una tabla de sensibilidad WACC × g. Aparece Lupe haciendo la ronda.'],
     ['lupe', '¿Otra DCF a estas horas? Mijo, crea la hoja con Mayús+F11 y no te compliques.'],
@@ -451,8 +479,13 @@ window.DAYS = [
     ['marta', 'Y E para transponer: lo que estaba en columna, en fila.', 'transponer'],
     ['lupe', 'El nombre de la hoja se cambia desde la cinta de Inicio, en Formato.', 'renombrar'],
     ['lupe', 'Y la tabla de datos: Datos → Análisis de hipótesis → Tabla de datos.', 'tabla-datos'],
+    ['marta', 'Préstamos, la parte 3 del examen. PAGO te da la cuota: tipo mensual, número de cuotas e importe en negativo para que salga en positivo.', 'pago'],
+    ['marta', 'PAGOINT y PAGOPRIN parten esa cuota en intereses y capital. Con eso se monta el cuadro de amortización.', 'pagoint'],
+    ['marta', 'NPER al revés: con una cuota fija, ¿cuántas cuotas hacen falta?', 'nper'],
+    ['marta', 'Valor temporal del dinero: VF lleva un importe al futuro y VA lo trae a hoy.', 'vf-va'],
+    ['marta', 'VNA y TIR. Ojo: VNA empieza en el año 1, así que la inversión del año 0 se suma fuera.', 'vna-tir'],
   ],
-  drills: ['hoja-nueva', 'hoja-cambiar', 'pegar-valores', 'pegar-formatos', 'transponer', 'renombrar', 'tabla-datos'],
+  drills: ['hoja-nueva', 'hoja-cambiar', 'pegar-valores', 'pegar-formatos', 'transponer', 'renombrar', 'tabla-datos', 'pago', 'pagoint', 'nper', 'vf-va', 'vna-tir'],
   mision: {
     intro: [['marta', 'Los flujos están en la hoja Flujos. La DCF, en una hoja nueva.']],
     setup: () => ({ file: 'Porra_Modelo_v9.xlsx', sheets: [{ name: 'Flujos', colW: { A: 190, B: 70, C: 70, D: 70, E: 70, F: 70 }, cells: FLUJOS }], select: 'A1' }),
@@ -480,7 +513,8 @@ window.DAYS = [
 },
 /* ===================== DÍA 9 ===================== */
 {
-  id: 'd9', n: 'Día 9', dia: 'jueves', hora: '15:00', titulo: 'El pitch book', cara: 'neutral',
+  id: 'd9', fecha: '2027-01-04', fechaTxt: 'lun 4 ene', mo230: {"area": "4. Previsiones", "cubre": ["Proyecciones con tasa de crecimiento", "Gráficos, área de impresión y guardar"], "repasar": ["Hoja de previsión (Datos > Previsión)", "PRONOSTICO.LINEAL y TENDENCIA", "Texto alternativo y accesibilidad (Revisar > Comprobar accesibilidad)"]},
+  n: 'Día 9', dia: 'jueves', hora: '15:00', titulo: 'El pitch book', cara: 'neutral',
   escena: [
     ['narrador', 'Mañana se presenta al fondo. Bruno necesita las páginas de valoración listas para pegar en la presentación.'],
     ['bruno', 'Si veo una línea de cuadrícula en una diapositiva, te mando de vuelta al Día 1.'],
@@ -493,8 +527,9 @@ window.DAYS = [
     ['bruno', 'Las líneas de cuadrícula se quitan en la cinta Vista.', 'cuadricula'],
     ['marta', 'El área de impresión, en Disposición de página.', 'area-impresion'],
     ['marta', 'Ctrl+G. En inglés es Ctrl+S; aquí Ctrl+S es subrayado.', 'guardar'],
+    ['bruno', 'Antes del pitch, proyecciones. Último año por (1 + crecimiento), con la tasa fijada con F4 y Ctrl+D a la derecha.', 'crecimiento'],
   ],
-  drills: ['repetir-f4', 'grafico', 'cuadricula', 'area-impresion', 'guardar'],
+  drills: ['repetir-f4', 'grafico', 'cuadricula', 'area-impresion', 'guardar', 'crecimiento'],
   mision: {
     intro: [['bruno', 'Tres bloques en la hoja Outputs: comps, DCF y rangos de valoración. Homogéneos. Limpios.']],
     setup: () => ({ file: 'Porra_Pitch_Outputs.xlsx', sheets: [{ name: 'Outputs', colW: { A: 170, B: 80, C: 80, D: 80 }, cells: {
@@ -521,7 +556,8 @@ window.DAYS = [
 },
 /* ===================== DÍA 10 ===================== */
 {
-  id: 'd10', n: 'Día 10', dia: 'viernes', hora: '22:15', titulo: 'Los comentarios del MD', cara: 'agotado', jefe: true, limite: 900,
+  id: 'd10', fecha: '2027-01-05', fechaTxt: 'mar 5 ene', mo230: {"area": "Simulacro", "cubre": ["Todo el temario a contrarreloj: la misión final es un proyecto del examen"], "repasar": ["Repaso libre de lo que más falles, y descanso: el examen es mañana"]},
+  n: 'Día 10', dia: 'viernes', hora: '22:15', titulo: 'Los comentarios del MD', cara: 'agotado', jefe: true, limite: 900,
   escena: [
     ['narrador', 'Se abre el ascensor. Don Ignacio Herrán aparece en persona por primera vez, con el abrigo puesto y un PDF impreso lleno de tachones rojos.'],
     ['ignacio', 'Doce comentarios. El fondo lo quiere el lunes a las nueve. Yo lo quiero antes de medianoche.'],

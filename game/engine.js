@@ -16,7 +16,7 @@ const inb = (r, c) => r >= 0 && c >= 0 && r < ROWS && c < COLS;
 const K = (r, c) => r + ',' + c;
 const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const clone = o => JSON.parse(JSON.stringify(o));
-const ERR = { div: '#¡DIV/0!', ref: '#¡REF!', val: '#¡VALOR!', name: '#¿NOMBRE?', num: '#¡NUM!' };
+const ERR = { div: '#¡DIV/0!', ref: '#¡REF!', val: '#¡VALOR!', name: '#¿NOMBRE?', num: '#¡NUM!', na: '#N/D' };
 const isErr = v => v && typeof v === 'object' && v.e;
 const BLUE = '#0000ff';
 
@@ -116,7 +116,48 @@ const FN = {
   CONTAR: a => a.flat().length,
   ABS: a => Math.abs(a.flat()[0] || 0),
 };
-const ALIAS = { SUM: 'SUMA', AVERAGE: 'PROMEDIO', MEDIAN: 'MEDIANA', COUNT: 'CONTAR', ROUND: 'REDONDEAR', IF: 'SI' };
+const ALIAS = { SUM: 'SUMA', AVERAGE: 'PROMEDIO', MEDIAN: 'MEDIANA', COUNT: 'CONTAR', ROUND: 'REDONDEAR', IF: 'SI', SUMIF: 'SUMAR.SI', COUNTIF: 'CONTAR.SI', COUNTA: 'CONTARA', COUNTBLANK: 'CONTAR.BLANCO', XLOOKUP: 'BUSCARX', PMT: 'PAGO', IPMT: 'PAGOINT', PPMT: 'PAGOPRIN', LEFT: 'IZQUIERDA', RIGHT: 'DERECHA', MID: 'EXTRAE', UPPER: 'MAYUSC', LOWER: 'MINUSC', LEN: 'LARGO', TRIM: 'ESPACIOS', AND: 'Y', OR: 'O', FV: 'VF', PV: 'VA', NPV: 'VNA', IRR: 'TIR' };
+/* funciones del temario MO-230 (Excel for Business Finance): reciben los argumentos sin aplanar.
+   Un rango llega como { range: números, all: todos los valores en orden fila a fila }. */
+const ALL = a => a && a.range ? a.all : [a];
+const S1 = a => { if (a && a.range) { if (a.all.length !== 1) throw { e: ERR.val }; return a.all[0]; } return a; };
+function crit(c) { // criterio de SUMAR.SI / CONTAR.SI: 5, ">100", "<>0", "Madrid", "Ma*"
+  if (typeof c === 'number') return v => typeof v === 'number' && v === c;
+  const m = String(c).match(/^(<=|>=|<>|<|>|=)?(.*)$/); const op = m[1] || '=', rhs = m[2]; const p = pnum(rhs);
+  if (p) { const n = p.n; return v => { if (typeof v !== 'number') return op === '<>'; return op === '=' ? v === n : op === '<>' ? v !== n : op === '<' ? v < n : op === '>' ? v > n : op === '<=' ? v <= n : v >= n; }; }
+  const rx = new RegExp('^' + rhs.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i');
+  return v => { const t = TX(v); return op === '<>' ? !rx.test(t) : op === '=' ? rx.test(t) : false; };
+}
+function pmt(r, n, pv, fv, t) { fv = fv || 0; t = t || 0; if (r === 0) return -(pv + fv) / n; const q = Math.pow(1 + r, n); return -(r * (pv * q + fv)) / ((1 + r * t) * (q - 1)); }
+function ipmt(r, per, n, pv, fv, t) { // interés del periodo per (pagos a final de periodo)
+  const p = pmt(r, n, pv, fv, t); let bal = pv; for (let i = 1; i < per; i++) bal = bal * (1 + r) + p; return -bal * r;
+}
+const XF = {
+  'SUMAR.SI': a => { const rg = ALL(a[0]), f = crit(S1(a[1])), sm = a[2] ? ALL(a[2]) : rg; let s = 0; rg.forEach((v, i) => { if (f(v) && typeof sm[i] === 'number') s += sm[i]; }); return s; },
+  'CONTAR.SI': a => ALL(a[0]).filter(crit(S1(a[1]))).length,
+  'CONTARA': a => a.reduce((n, x) => n + ALL(x).filter(v => v !== null && v !== '').length, 0),
+  'CONTAR.BLANCO': a => ALL(a[0]).filter(v => v === null || v === '').length,
+  'BUSCARX': a => { const k = S1(a[0]), look = ALL(a[1]), ret = ALL(a[2]); const i = look.findIndex(v => typeof k === 'number' ? v === k : TX(v).toLowerCase() === TX(k).toLowerCase()); if (i < 0) { if (a.length > 3) return S1(a[3]); throw { e: ERR.na }; } const v = ret[i]; return v === null ? 0 : v; },
+  'PAGO': a => pmt(N(S1(a[0])), N(S1(a[1])), N(S1(a[2])), a[3] != null ? N(S1(a[3])) : 0, a[4] != null ? N(S1(a[4])) : 0),
+  'PAGOINT': a => ipmt(N(S1(a[0])), N(S1(a[1])), N(S1(a[2])), N(S1(a[3])), a[4] != null ? N(S1(a[4])) : 0, 0),
+  'PAGOPRIN': a => { const r = N(S1(a[0])), per = N(S1(a[1])), n = N(S1(a[2])), pv = N(S1(a[3])), fv = a[4] != null ? N(S1(a[4])) : 0; return pmt(r, n, pv, fv, 0) - ipmt(r, per, n, pv, fv, 0); },
+  'VF': a => { const r = N(S1(a[0])), n = N(S1(a[1])), p = a[2] != null ? N(S1(a[2])) : 0, pv = a[3] != null ? N(S1(a[3])) : 0; if (r === 0) return -(pv + p * n); const q = Math.pow(1 + r, n); return -(pv * q + p * (q - 1) / r); },
+  'VA': a => { const r = N(S1(a[0])), n = N(S1(a[1])), p = a[2] != null ? N(S1(a[2])) : 0, fv = a[3] != null ? N(S1(a[3])) : 0; if (r === 0) return -(fv + p * n); const q = Math.pow(1 + r, n); return -(fv / q + p * (1 - 1 / q) / r); },
+  'NPER': a => { const r = N(S1(a[0])), p = N(S1(a[1])), pv = N(S1(a[2])), fv = a[3] != null ? N(S1(a[3])) : 0; if (r === 0) return -(pv + fv) / p; const x = (p - fv * r) / (p + pv * r); if (x <= 0) throw { e: ERR.num }; return Math.log(x) / Math.log(1 + r); },
+  'VNA': a => { const r = N(S1(a[0])); let s = 0, i = 0; a.slice(1).forEach(x => (x && x.range ? x.range : [N(x)]).forEach(v => { i++; s += v / Math.pow(1 + r, i); })); return s; },
+  'TIR': a => { const f = a[0] && a[0].range ? a[0].range : [N(a[0])]; const npv = r => f.reduce((s, x, i) => s + x / Math.pow(1 + r, i), 0); let lo = -0.99, hi = 10; if (npv(lo) * npv(hi) > 0) throw { e: ERR.num }; for (let k = 0; k < 200; k++) { const m = (lo + hi) / 2; if (npv(lo) * npv(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; },
+  'ABS': a => Math.abs(N(S1(a[0]))),
+  'SLN': a => { const n = N(S1(a[2])); if (n === 0) throw { e: ERR.div }; return (N(S1(a[0])) - N(S1(a[1]))) / n; },
+  'IZQUIERDA': a => TX(S1(a[0])).slice(0, a[1] != null ? N(S1(a[1])) : 1),
+  'DERECHA': a => { const t = TX(S1(a[0])), n = a[1] != null ? N(S1(a[1])) : 1; return n <= 0 ? '' : t.slice(-n); },
+  'EXTRAE': a => { const t = TX(S1(a[0])), i = N(S1(a[1])), n = N(S1(a[2])); if (i < 1) throw { e: ERR.val }; return t.substr(i - 1, n); },
+  'MAYUSC': a => TX(S1(a[0])).toUpperCase(),
+  'MINUSC': a => TX(S1(a[0])).toLowerCase(),
+  'LARGO': a => TX(S1(a[0])).length,
+  'ESPACIOS': a => TX(S1(a[0])).replace(/ +/g, ' ').trim(),
+  'Y': a => a.every(x => ALL(x).every(v => v === null || !!(typeof v === 'boolean' ? v : N(v)))),
+  'O': a => a.some(x => ALL(x).some(v => v !== null && !!(typeof v === 'boolean' ? v : N(v)))),
+};
 function evalF(src, s, depth) {
   const toks = []; let i = 0;
   const re = /\s*(?:([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9.]*)\s*\(|(#¡REF!)|(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)|(\d+(?:[.,]\d+)?(?:E[+-]?\d+)?)|("(?:[^"]|"")*")|(VERDADERO|FALSO)|(<=|>=|<>|[-+*\/^();:%<>=&,]))/y;
@@ -155,14 +196,16 @@ function evalF(src, s, depth) {
     const t = pk(), n = toks[p + 1];
     if (t && t.t === 'ref' && t.v.includes(':') && (!n || n.t === 'op' && [';', ',', ')'].includes(n.v))) {
       p++; const g = PRG(t.v); if (!g || !inb(g.r2, g.c2)) throw { e: ERR.ref }; const out = [];
-      for (let r = g.r1; r <= g.r2; r++) for (let c = g.c1; c <= g.c2; c++) { const v = val(r, c, s, depth); if (isErr(v)) throw v; if (typeof v === 'number') out.push(v); }
-      return { range: out };
+      const all = [];
+      for (let r = g.r1; r <= g.r2; r++) for (let c = g.c1; c <= g.c2; c++) { const v = val(r, c, s, depth); if (isErr(v)) throw v; all.push(v); if (typeof v === 'number') out.push(v); }
+      return { range: out, all };
     }
     return cmp();
   }
   function call(name, args) {
     if (name === 'SI') { const c = args[0]; return (c && c.range ? c.range.length : N(c)) ? (args[1] ?? true) : (args[2] ?? false); }
     if (name === 'REDONDEAR') { const d = N(args[1] || 0), f = Math.pow(10, d); return Math.round(N(args[0]) * f) / f; }
+    if (XF[name]) return XF[name](args);
     const f = FN[name]; if (!f) throw { e: ERR.name };
     return f(args.map(a => a && a.range ? a.range : [N(a)]));
   }
@@ -870,10 +913,10 @@ function colorPalette(prop) {
     paint();
   }, paint);
 }
-const FUNCS = [['SUMA', 'Suma todos los números de un rango.'], ['PROMEDIO', 'Media aritmética.'], ['MEDIANA', 'Valor central de un conjunto de números.'], ['MAX', 'Valor máximo.'], ['MIN', 'Valor mínimo.'], ['CONTAR', 'Cuenta las celdas con números.'], ['REDONDEAR', 'Redondea a n decimales.'], ['SI', 'Devuelve un valor u otro según una condición.']];
+const FUNCS = [['SUMA', 'Suma todos los números de un rango.'], ['PROMEDIO', 'Media aritmética.'], ['MEDIANA', 'Valor central de un conjunto de números.'], ['MAX', 'Valor máximo.'], ['MIN', 'Valor mínimo.'], ['CONTAR', 'Cuenta las celdas con números.'], ['REDONDEAR', 'Redondea a n decimales.'], ['SI', 'Devuelve un valor u otro según una condición.'], ['SUMAR.SI', 'Suma las celdas que cumplen un criterio.'], ['CONTAR.SI', 'Cuenta las celdas que cumplen un criterio.'], ['CONTARA', 'Cuenta las celdas que no están vacías.'], ['CONTAR.BLANCO', 'Cuenta las celdas vacías.'], ['BUSCARX', 'Busca un valor en un rango y devuelve el de otro rango.'], ['PAGO', 'Cuota constante de un préstamo.'], ['PAGOINT', 'Intereses de una cuota de un préstamo.'], ['PAGOPRIN', 'Amortización de capital de una cuota.'], ['VF', 'Valor futuro de una inversión.'], ['VA', 'Valor actual de una inversión.'], ['NPER', 'Número de pagos de un préstamo.'], ['VNA', 'Valor neto actual de unos flujos.'], ['TIR', 'Tasa interna de retorno de unos flujos.'], ['IZQUIERDA', 'Primeros caracteres de un texto.'], ['DERECHA', 'Últimos caracteres de un texto.'], ['EXTRAE', 'Caracteres del medio de un texto.'], ['MAYUSC', 'Pasa un texto a mayúsculas.'], ['ESPACIOS', 'Quita los espacios sobrantes de un texto.']];
 function insertFnDlg() {
   let i = 0; const inEdit = !!ed;
-  const paint = () => { dlgEl.querySelector('.dlg').innerHTML = `<h3>Insertar función</h3><p class="dsub">Seleccionar una función:</p><ul class="dl">${FUNCS.map((f, j) => `<li class="${j === i ? 'on' : ''}">${f[0]}</li>`).join('')}</ul><p class="dhelp"><b>${FUNCS[i][0]}</b>: ${esc(FUNCS[i][1])}</p><p class="dk">↑↓ o letra inicial · Enter insertar · Esc cancelar</p>`; };
+  const paint = () => { dlgEl.querySelector('.dlg').innerHTML = `<h3>Insertar función</h3><p class="dsub">Seleccionar una función:</p><ul class="dl">${FUNCS.map((f, j) => `<li class="${j === i ? 'on' : ''}">${f[0]}</li>`).join('')}</ul><p class="dhelp"><b>${FUNCS[i][0]}</b>: ${esc(FUNCS[i][1])}</p><p class="dk">↑↓ o letra inicial · Enter insertar · Esc cancelar</p>`; const on = dlgEl.querySelector('.dl li.on'); if (on) on.scrollIntoView({ block: 'nearest' }); };
   openDlg('', e => {
     if (e.key === 'ArrowDown') i = (i + 1) % FUNCS.length; else if (e.key === 'ArrowUp') i = (i - 1 + FUNCS.length) % FUNCS.length;
     else if (e.key === 'Escape') { closeDlg(); if (inEdit) G.xl_ed.focus(); return; }

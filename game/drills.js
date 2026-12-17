@@ -294,6 +294,98 @@ D['area-impresion'] = { dia: 9, nombre: 'Área de impresión', teclas: 'Alt, C �
 D['guardar'] = { dia: 9, nombre: 'Guardar', teclas: 'Ctrl+G', t: 3, opt: 1,
   gen(rn) { const R_ = mk(rn), b = block(R_);
     return { spec: book(b.cells, { colW: colW(b.c0) }, A(b.r0, b.c0)), txt: 'Guarda el libro. Ahora. Kevin acaba de perder una tarde entera por no hacerlo.', keys: 'Ctrl+G', need: ['save'], ok: () => true }; } };
+const isFormula = r => R(r).startsWith('=');
+const TXv = r => { const v = V(r); return v == null ? '' : String(v); };
+
+/* ======================= Temario MO-230 (Excel for Business Finance) =======================
+   Fórmulas del examen escritas a teclado. «opt» es aproximado: la longitud de la fórmula. */
+const fx = (r, re) => re.test(R(r).replace(/\s/g, '').toUpperCase());
+const CUENTAS = [['430', 'Clientes'], ['400', 'Proveedores'], ['572', 'Bancos'], ['700', 'Ventas'], ['600', 'Compras'], ['640', 'Sueldos y salarios'], ['621', 'Arrendamientos'], ['628', 'Suministros']];
+function diario(R_, n) { // libro diario: cuenta, concepto, importe
+  const cells = { A1: { v: 'Cuenta', b: true }, B1: { v: 'Concepto', b: true }, C1: { v: 'Importe', b: true, al: 'r' } }; const rows = [];
+  const pool = CUENTAS.slice().sort(() => R_.rnd() - 0.5).slice(0, 4);
+  for (let i = 0; i < n; i++) { const [cta, nom] = R_.pick(pool); const imp = R_.r(5, 90) * 10; rows.push([cta, imp]); cells['A' + (i + 2)] = cta; cells['B' + (i + 2)] = nom; cells['C' + (i + 2)] = { v: String(imp), nf: { t: 'num', d: 0 } }; }
+  return { cells, rows, pool, last: n + 1 };
+}
+D['sumar-si'] = { dia: 4, nombre: 'SUMAR.SI: saldo de una cuenta', teclas: '=SUMAR.SI(rango;criterio;rango_suma)', t: 30, opt: 30, temario: 'MO-230 · Análisis con fórmulas',
+  gen(rn) { const R_ = mk(rn), d = diario(R_, R_.r(8, 12)); const [cta, nom] = d.pool[0]; const tot = d.rows.filter(x => x[0] === cta).reduce((s, x) => s + x[1], 0);
+    d.cells.E1 = { v: 'Cuenta', b: true }; d.cells.F1 = { v: 'Saldo', b: true, al: 'r' }; d.cells.E2 = cta;
+    return { spec: book(d.cells, { colW: { A: 70, B: 150, E: 70 } }, 'F2'), txt: `En F2, el saldo de la cuenta ${cta} (${nom}): suma de C2:C${d.last} solo donde A2:A${d.last} sea igual a E2.`, keys: `=SUMAR.SI(A2:A${d.last};E2;C2:C${d.last}) → Enter`, need: [], ok: () => fx('F2', /^=SUMAR\.SI\(/) && near(V('F2'), tot) }; } };
+D['contar-si'] = { dia: 4, nombre: 'CONTAR.SI: cuántos apuntes', teclas: '=CONTAR.SI(rango;criterio)', t: 25, opt: 22, temario: 'MO-230 · Marcar valores fuera de rango',
+  gen(rn) { const R_ = mk(rn), d = diario(R_, R_.r(8, 12)); const lim = R_.pick([300, 400, 500]); const n = d.rows.filter(x => x[1] > lim).length;
+    d.cells.E1 = { v: `Apuntes > ${lim}`, b: true };
+    return { spec: book(d.cells, { colW: { A: 70, B: 150, E: 120 } }, 'E2'), txt: `En E2, cuenta cuántos importes de C2:C${d.last} son mayores que ${lim} (el auditor revisa todos esos).`, keys: `=CONTAR.SI(C2:C${d.last};">${lim}") → Enter`, need: [], ok: () => fx('E2', /^=CONTAR\.SI\(/) && V('E2') === n }; } };
+D['buscarx'] = { dia: 4, nombre: 'BUSCARX: traer el nombre de la cuenta', teclas: '=BUSCARX(valor;rango_búsqueda;rango_resultado)', t: 30, opt: 26, temario: 'MO-230 · Análisis con fórmulas',
+  gen(rn) { const R_ = mk(rn); const cells = { A1: { v: 'Plan de cuentas', b: true }, A2: { v: 'Código', b: true }, B2: { v: 'Cuenta', b: true } };
+    CUENTAS.forEach(([c, n], i) => { cells['A' + (i + 3)] = c; cells['B' + (i + 3)] = n; }); const [c, n] = R_.pick(CUENTAS);
+    cells.D2 = { v: 'Código', b: true }; cells.E2 = { v: 'Nombre', b: true }; cells.D3 = c;
+    return { spec: book(cells, { colW: { A: 70, B: 150, D: 70, E: 150 } }, 'E3'), txt: `En E3, trae el nombre de la cuenta ${c} desde el plan de cuentas (A3:B10) con BUSCARX.`, keys: '=BUSCARX(D3;A3:A10;B3:B10) → Enter', need: [], ok: () => fx('E3', /^=BUSCARX\(/) && V('E3') === n }; } };
+D['ratio'] = { dia: 6, nombre: 'Ratio de liquidez señalando celdas', teclas: '= flechas / flechas Enter', t: 15, opt: 8, temario: 'MO-230 · Ratios financieros',
+  gen(rn) { const R_ = mk(rn); const ac = R_.r(150, 400), pc = R_.r(80, 260), pt = R_.r(300, 700), pn = R_.r(200, 600);
+    const kind = R_.pick([['Liquidez (activo corriente / pasivo corriente)', 'B2', 'B3', ac / pc], ['Endeudamiento (pasivo total / patrimonio neto)', 'B4', 'B5', pt / pn]]);
+    const cells = { A1: { v: 'Churros Ferrán (€m)', b: true }, A2: 'Activo corriente', B2: String(ac), A3: 'Pasivo corriente', B3: String(pc), A4: 'Pasivo total', B4: String(pt), A5: 'Patrimonio neto', B5: String(pn), A7: { v: kind[0], b: true } };
+    return { spec: book(cells, { colW: { A: 320 } }, 'B7'), txt: `En B7, calcula el ratio de ${kind[0].toLowerCase()} señalando las celdas con las flechas.`, keys: `= ${kind[1]} / ${kind[2]} con flechas → Enter`, need: ['point'], ok: () => near(V('B7'), kind[3]) && R('B7').replace(/\$/g, '').replace(/\s/g, '') === `=${kind[1]}/${kind[2]}` }; } };
+D['espacios-mayusc'] = { dia: 7, nombre: 'Limpiar texto: ESPACIOS y MAYUSC', teclas: '=MAYUSC(ESPACIOS(celda))', t: 20, opt: 22, temario: 'MO-230 · Transformar datos con funciones de texto',
+  gen(rn) { const R_ = mk(rn); const cells = { A1: { v: 'Cliente (tal cual viene)', b: true }, B1: { v: 'Cliente limpio', b: true } }; const raw = [];
+    for (let i = 0; i < 6; i++) { const n = R_.pick(['bar el sol', 'churrería la plaza', 'hotel triana', 'cafetería alba', 'catering del carmen', 'bar manolo']); const t = '  ' + n.replace(' ', '   ') + ' '; raw.push(t); cells['A' + (i + 2)] = "'" + t; }
+    const r = R_.r(2, 7); const want = raw[r - 2].replace(/ +/g, ' ').trim().toUpperCase();
+    return { spec: book(cells, { colW: { A: 230, B: 230 } }, 'B' + r), txt: `En B${r}, deja el nombre de A${r} sin espacios sobrantes y en mayúsculas.`, keys: `=MAYUSC(ESPACIOS(A${r})) → Enter`, need: [], ok: () => V('B' + r) === want && isFormula('B' + r) }; } };
+D['izquierda'] = { dia: 7, nombre: 'Separar un código: IZQUIERDA / DERECHA', teclas: '=IZQUIERDA(celda;n) · =DERECHA(celda;n)', t: 20, opt: 18, temario: 'MO-230 · Dividir y extraer valores',
+  gen(rn) { const R_ = mk(rn); const cells = { A1: { v: 'Referencia', b: true }, B1: { v: 'Cuenta', b: true }, C1: { v: 'Nº factura', b: true } }; const refs = [];
+    for (let i = 0; i < 6; i++) { const ref = R_.pick(CUENTAS)[0] + '-' + String(R_.r(1000, 9999)); refs.push(ref); cells['A' + (i + 2)] = ref; }
+    const r = R_.r(2, 7), left = R_.r(0, 1) === 1; const want = left ? refs[r - 2].slice(0, 3) : refs[r - 2].slice(-4);
+    return { spec: book(cells, { colW: { A: 120 } }, (left ? 'B' : 'C') + r), txt: left ? `En B${r}, saca los 3 primeros caracteres de A${r} (la cuenta).` : `En C${r}, saca los 4 últimos caracteres de A${r} (el número de factura).`, keys: left ? `=IZQUIERDA(A${r};3) → Enter` : `=DERECHA(A${r};4) → Enter`, need: [], ok: () => TXv((left ? 'B' : 'C') + r) === want && isFormula((left ? 'B' : 'C') + r) }; } };
+D['contara'] = { dia: 7, nombre: 'CONTARA y CONTAR.BLANCO', teclas: '=CONTARA(rango) · =CONTAR.BLANCO(rango)', t: 20, opt: 20, temario: 'MO-230 · Verificar la integridad de los datos',
+  gen(rn) { const R_ = mk(rn); const cells = { A1: { v: 'Factura', b: true }, B1: { v: 'Fecha de cobro', b: true } }; let filled = 0, n = R_.r(8, 12);
+    for (let i = 0; i < n; i++) { cells['A' + (i + 2)] = 'F-' + (100 + i); if (R_.rnd() < 0.6) { cells['B' + (i + 2)] = "'" + R_.r(1, 28) + '/' + R_.r(1, 12) + '/2026'; filled++; } }
+    const blank = R_.r(0, 1) === 1, last = n + 1; cells.D1 = { v: blank ? 'Pendientes de cobro' : 'Cobradas', b: true };
+    return { spec: book(cells, { colW: { B: 120, D: 160 } }, 'D2'), txt: blank ? `En D2, cuenta las facturas sin fecha de cobro (celdas vacías de B2:B${last}).` : `En D2, cuenta las facturas con fecha de cobro (celdas no vacías de B2:B${last}).`, keys: blank ? `=CONTAR.BLANCO(B2:B${last}) → Enter` : `=CONTARA(B2:B${last}) → Enter`, need: [], ok: () => V('D2') === (blank ? n - filled : filled) && fx('D2', blank ? /^=CONTAR\.BLANCO\(/ : /^=CONTARA\(/) }; } };
+D['pago'] = { dia: 8, nombre: 'PAGO: cuota de un préstamo', teclas: '=PAGO(tasa/12;nº cuotas;-importe)', t: 30, opt: 20, temario: 'MO-230 · Préstamos y cuadro de amortización',
+  gen(rn) { const R_ = mk(rn); const tasa = R_.pick([3, 4, 4.5, 5, 6]), anos = R_.pick([3, 4, 5]), imp = R_.r(20, 90) * 1000;
+    const cells = { A1: { v: 'Préstamo de la freidora industrial', b: true }, A2: 'Tipo anual', B2: { v: String(tasa).replace('.', ',') + '%', color: BLUE, nf: { t: 'pct', d: 1 } }, A3: 'Años', B3: { v: String(anos), color: BLUE }, A4: 'Importe', B4: { v: String(imp), color: BLUE, nf: { t: 'num', d: 0 } }, A6: { v: 'Cuota mensual', b: true } };
+    const r = tasa / 100 / 12, n = anos * 12, want = imp * r / (1 - Math.pow(1 + r, -n));
+    return { spec: book(cells, { colW: { A: 200 } }, 'B6'), txt: 'En B6, la cuota mensual en positivo: tipo mensual (B2/12), nº de cuotas (B3*12) e importe con signo menos (-B4).', keys: '=PAGO(B2/12;B3*12;-B4) → Enter', need: [], ok: () => fx('B6', /^=PAGO\(/) && Math.abs(V('B6') - want) < 0.01 }; } };
+D['pagoint'] = { dia: 8, nombre: 'PAGOINT y PAGOPRIN: intereses y capital', teclas: '=PAGOINT(tasa;periodo;nper;-va) · =PAGOPRIN(...)', t: 35, opt: 26, temario: 'MO-230 · Préstamos y cuadro de amortización',
+  gen(rn) { const R_ = mk(rn); const tasa = R_.pick([4, 5, 6]), imp = R_.r(20, 60) * 1000, n = 36, per = R_.r(1, 12);
+    const cells = { A1: { v: 'Cuadro de amortización (36 cuotas)', b: true }, A2: 'Tipo mensual', B2: { v: '=' + String(tasa) + '%/12', color: BLUE, nf: { t: 'pct', d: 2 } }, A3: 'Nº de cuotas', B3: { v: '36', color: BLUE }, A4: 'Importe', B4: { v: String(imp), color: BLUE, nf: { t: 'num', d: 0 } }, A6: { v: 'Cuota nº', b: true }, B6: { v: String(per), color: BLUE }, A7: { v: 'Intereses', b: true }, A8: { v: 'Capital amortizado', b: true } };
+    const r = tasa / 100 / 12, p = imp * r / (1 - Math.pow(1 + r, -n)); let bal = imp; for (let i = 1; i < per; i++) bal = bal * (1 + r) - p; const it = bal * r;
+    const capital = R_.r(0, 1) === 1, cell = capital ? 'B8' : 'B7', want = capital ? p - it : it;
+    return { spec: book(cells, { colW: { A: 200 } }, cell), txt: capital ? `En B8, el capital que se amortiza en la cuota B6 (en positivo).` : `En B7, los intereses de la cuota B6 (en positivo).`, keys: capital ? '=PAGOPRIN(B2;B6;B3;-B4) → Enter' : '=PAGOINT(B2;B6;B3;-B4) → Enter', need: [], ok: () => fx(cell, capital ? /^=PAGOPRIN\(/ : /^=PAGOINT\(/) && Math.abs(V(cell) - want) < 0.01 }; } };
+
+D['vf-va'] = { dia: 8, nombre: 'VF y VA: valor temporal del dinero', teclas: '=VF(tasa;nper;pago;-va) · =VA(tasa;nper;pago;-vf)', t: 30, opt: 18, temario: 'MO-230 · Valor temporal del dinero',
+  gen(rn) { const R_ = mk(rn); const tasa = R_.pick([3, 4, 5, 6, 7]), n = R_.pick([5, 8, 10]), cap = R_.r(10, 90) * 1000, fut = R_.r(0, 1) === 1;
+    const cells = { A1: { v: fut ? 'Caja que Bastida deja invertida' : 'Cobro aplazado de la venta', b: true }, A2: 'Tipo anual', B2: { v: tasa + '%', color: BLUE, nf: { t: 'pct', d: 1 } }, A3: 'Años', B3: { v: String(n), color: BLUE }, A4: fut ? 'Importe hoy' : 'Importe dentro de ' + n + ' años', B4: { v: String(cap), color: BLUE, nf: { t: 'num', d: 0 } }, A6: { v: fut ? 'Valor futuro' : 'Valor actual', b: true } };
+    const want = fut ? cap * Math.pow(1 + tasa / 100, n) : cap / Math.pow(1 + tasa / 100, n);
+    return { spec: book(cells, { colW: { A: 220 } }, 'B6'), txt: fut ? 'En B6, cuánto valdrá el importe de B4 al cabo de B3 años (en positivo, sin pagos periódicos).' : 'En B6, cuánto vale hoy el importe de B4 que se cobra dentro de B3 años (en positivo).', keys: fut ? '=VF(B2;B3;0;-B4) → Enter' : '=VA(B2;B3;0;-B4) → Enter', need: [], ok: () => fx('B6', fut ? /^=VF\(/ : /^=VA\(/) && Math.abs(V('B6') - want) < 0.01 }; } };
+D['vna-tir'] = { dia: 8, nombre: 'VNA y TIR de una inversión', teclas: '=VNA(tasa;flujos)+inversión · =TIR(flujos)', t: 30, opt: 20, temario: 'MO-230 · Análisis de inversiones',
+  gen(rn) { const R_ = mk(rn); const inv = R_.r(80, 150), f = [0, 0, 0, 0, 0].map(() => R_.r(20, 45)), w = R_.pick([8, 9, 10]);
+    const cells = { A1: { v: 'Nueva planta de porras (€m)', b: true }, A2: 'Tasa de descuento', B2: { v: w + '%', color: BLUE, nf: { t: 'pct', d: 0 } }, A4: 'Año', A5: 'Flujo' };
+    ['0', '1', '2', '3', '4', '5'].forEach((y, i) => { cells[XL.CL(i + 1) + '4'] = { v: y, b: true, al: 'r' }; cells[XL.CL(i + 1) + '5'] = { v: String(i ? f[i - 1] : -inv), color: BLUE }; });
+    const npv = r => f.reduce((s, x, i) => s + x / Math.pow(1 + r, i + 1), 0) - inv; const tir = R_.r(0, 1) === 1;
+    cells.A7 = { v: tir ? 'TIR' : 'VAN', b: true };
+    const irr = () => { let lo = -0.9, hi = 1; for (let k = 0; k < 100; k++) { const m = (lo + hi) / 2; if (npv(m) > 0) lo = m; else hi = m; } return lo; };
+    const want = tir ? irr() : npv(w / 100);
+    return { spec: book(cells, { colW: { A: 160 } }, 'B7'), txt: tir ? 'En B7, la TIR de los flujos B5:G5.' : 'En B7, el VAN: VNA de los flujos de los años 1 a 5 (C5:G5) más la inversión del año 0 (B5, ya en negativo).', keys: tir ? '=TIR(B5:G5) → Enter' : '=VNA(B2;C5:G5)+B5 → Enter', need: [], ok: () => fx('B7', tir ? /^=TIR\(/ : /^=VNA\(/) && Math.abs(V('B7') - want) < (tir ? 1e-4 : 0.01) }; } };
+D['nper'] = { dia: 8, nombre: 'NPER: cuántas cuotas', teclas: '=NPER(tasa;-pago;va)', t: 25, opt: 18, temario: 'MO-230 · Escenarios de préstamo',
+  gen(rn) { const R_ = mk(rn); const tasa = R_.pick([4, 5, 6]), imp = R_.r(20, 60) * 1000, cuota = R_.r(8, 15) * 100;
+    const cells = { A1: { v: '¿Cuánto tardamos en devolverlo?', b: true }, A2: 'Tipo anual', B2: { v: tasa + '%', color: BLUE, nf: { t: 'pct', d: 1 } }, A3: 'Importe', B3: { v: String(imp), color: BLUE, nf: { t: 'num', d: 0 } }, A4: 'Cuota mensual', B4: { v: String(cuota), color: BLUE, nf: { t: 'num', d: 0 } }, A6: { v: 'Nº de cuotas', b: true } };
+    const r = tasa / 100 / 12, want = -Math.log(1 - r * imp / cuota) / Math.log(1 + r);
+    return { spec: book(cells, { colW: { A: 200 } }, 'B6'), txt: 'En B6, cuántas cuotas mensuales hacen falta: tipo mensual (B2/12), cuota con signo menos (-B4) e importe (B3).', keys: '=NPER(B2/12;-B4;B3) → Enter', need: [], ok: () => fx('B6', /^=NPER\(/) && Math.abs(V('B6') - want) < 0.01 }; } };
+D['desviacion'] = { dia: 6, nombre: 'Presupuesto contra real', teclas: '=(real-presupuesto)/presupuesto y Ctrl+J', t: 30, opt: 22, temario: 'MO-230 · Análisis de desviaciones',
+  gen(rn) { const R_ = mk(rn); const cells = { A1: { v: 'Churros Ferrán – Presupuesto vs real (€m)', b: true }, A2: { v: 'Partida', b: true }, B2: { v: 'Presupuesto', b: true, al: 'r' }, C2: { v: 'Real', b: true, al: 'r' }, D2: { v: 'Desv. %', b: true, al: 'r' } };
+    const rows = ['Ingresos', 'Harina', 'Aceite', 'Personal', 'Energía', 'Marketing']; const pr = [], re = [];
+    rows.forEach((l, i) => { const p = R_.r(20, 200), x = Math.round(p * (0.8 + R_.rnd() * 0.4)); pr.push(p); re.push(x); cells['A' + (i + 3)] = l; cells['B' + (i + 3)] = { v: String(p), color: BLUE }; cells['C' + (i + 3)] = { v: String(x), color: BLUE }; });
+    return { spec: book(cells, { colW: { A: 140 } }, 'D3'), txt: 'En D3:D8, la desviación de cada partida: (Real − Presupuesto) / Presupuesto. Escribe la de D3 y rellena hacia abajo.', keys: '=(C3-B3)/B3 → Enter, selecciona D3:D8 → Ctrl+J', need: [], ok: () => rows.every((l, i) => near(V('D' + (i + 3)), (re[i] - pr[i]) / pr[i])) }; } };
+D['marcar-si'] = { dia: 6, nombre: 'Marcar desviaciones con SI', teclas: '=SI(ABS(celda)>umbral;"Revisar";"")', t: 30, opt: 30, temario: 'MO-230 · Marcar desviaciones sobre el umbral',
+  gen(rn) { const R_ = mk(rn); const um = R_.pick([5, 10, 15]); const cells = { A1: { v: 'Desviaciones', b: true }, F1: { v: 'Umbral', b: true }, G1: { v: um + '%', color: BLUE, nf: { t: 'pct', d: 0 } }, A2: { v: 'Partida', b: true }, B2: { v: 'Desv. %', b: true }, C2: { v: 'Aviso', b: true } };
+    const ds = []; ['Ingresos', 'Harina', 'Aceite', 'Personal', 'Energía'].forEach((l, i) => { const d = R_.r(-25, 25); ds.push(d / 100); cells['A' + (i + 3)] = l; cells['B' + (i + 3)] = { v: d + '%', nf: { t: 'pct', d: 0 } }; });
+    const r = R_.r(3, 7), d = ds[r - 3], want = Math.abs(d) > um / 100 ? 'Revisar' : '';
+    return { spec: book(cells, { colW: { A: 120 } }, 'C' + r), txt: `En C${r}, escribe «Revisar» si la desviación de B${r} supera el umbral de G1 en valor absoluto; si no, deja el texto vacío ("").`, keys: `=SI(ABS(B${r})>$G$1;"Revisar";"") → Enter`, need: [], ok: () => fx('C' + r, /^=SI\(/) && TXv('C' + r) === want }; } };
+D['crecimiento'] = { dia: 9, nombre: 'Proyectar con una tasa de crecimiento', teclas: '=anterior*(1+$B$2) con F4, Ctrl+D', t: 30, opt: 18, temario: 'MO-230 · Proyecciones con tasas de crecimiento',
+  gen(rn) { const R_ = mk(rn); const g = R_.pick([3, 4, 5, 6, 8]), base = R_.r(150, 400);
+    const cells = { A1: { v: 'Proyección de ingresos (€m)', b: true }, A2: 'Crecimiento anual', B2: { v: g + '%', color: BLUE, nf: { t: 'pct', d: 0 } }, A4: { v: 'Año', b: true }, A5: 'Ingresos' };
+    ['2025', '2026E', '2027E', '2028E', '2029E'].forEach((y, i) => { cells[XL.CL(i + 1) + '4'] = { v: y, b: true, al: 'r' }; }); cells.B5 = { v: String(base), color: BLUE };
+    return { spec: book(cells, { colW: { A: 160 } }, 'C5'), txt: 'Proyecta C5:F5 creciendo cada año al ritmo de B2: escribe C5 con B2 fijado (F4) y rellena a la derecha.', keys: '=B5*(1+B2 → F4 → ) Enter, selecciona C5:F5 → Ctrl+D', need: [], ok: () => [2, 3, 4, 5].every(c => near(V(XL.CL(c) + '5'), base * Math.pow(1 + g / 100, c - 1))) && R('F5').includes('$B$2') }; } };
 
 window.DRILLS = D;
 /* generador pseudoaleatorio con semilla para que las repeticiones no se repitan */

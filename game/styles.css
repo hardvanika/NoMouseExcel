@@ -225,3 +225,17 @@ table.rec{border-collapse:collapse;margin:10px 0;font-size:15px}table.rec td{pad
 #taskbar .tf{margin:6px 0 0;font-size:12px;color:#b8c3d9}#taskbar .tf kbd{font-size:11px;padding:1px 5px}
 #taskbar.pop{animation:tbpop .45s ease-out}
 @keyframes tbpop{0%{background:var(--amber);color:var(--ink)}100%{background:var(--navy);color:#fff}}
+
+/* plan del examen MO-230 */
+.plan h3 span { display: inline-block; min-width: 86px; color: #217346; }
+.plan h3 em { font-style: normal; font-size: 12px; padding: 1px 6px; border-radius: 8px; background: #eee; margin-left: 6px; }
+.plan.hecho h3 em { background: #d6efdf; color: #185c37; }
+.plan.hoy { outline: 2px solid #217346; border-radius: 6px; padding: 4px 8px; }
+.plan.atrasado h3 em { background: #fde2e1; color: #a4262c; }
+.plan .area { font-weight: 600; margin: 2px 0; }
+.plan .rep { color: #605e5c; }
+.card .mo { font-size: 13px; text-align: left; background: #f3f9f5; border-left: 3px solid #217346; padding: 6px 10px; margin: 8px 0; }
+.cheat.planlist { display: block; }
+.cheat.planlist .areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 18px; }
+.cheat.planlist p { display: block; }
+.cheat.planlist .plan p b { color: #323130; }

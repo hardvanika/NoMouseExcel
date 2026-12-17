@@ -55,6 +55,7 @@ const openUpTo = () => Math.max(save.unlocked, 1); /* el Día 1 (lo básico) se 
 const MENU = [
   { t: () => { const d = DAYS[nextDay()]; const ph = save.phase[d.id]; return save.unlocked === 0 && !ph ? 'Empezar: Día 1 (lunes)' : save.unlocked >= DAYS.length ? 'Volver a jugar el Día 10' : `Continuar: ${d.n} (${d.dia})${ph ? ' · ' + PH_NAME[PHASES[ph]] : ''}`; }, f: () => startDay(nextDay(), save.phase[DAYS[nextDay()].id] || 0) },
   { t: () => save.unlocked === 0 && !save.phase.d1 ? 'Saltar el Día 1 (lo básico) y empezar el Día 2' : 'Elegir día', f: () => { if (save.unlocked === 0 && !save.phase.d1) { startDay(1, save.phase.d2 || 0); return; } dayPicker(); } },
+  { t: () => { const h = todayIdx(); return `Plan ${EXAMEN.codigo}: calendario y temario${h != null ? ' · hoy toca ' + DAYS[h].n : ''}`; }, f: () => examPlan() },
   { t: () => 'Repaso libre (el café de las seis)', f: () => { if (!unlockedDrills().length) { toast('Juega antes la lección del Día 1.'); return; } startFree(); } },
   { t: () => 'Chuleta de atajos (Excel en español)', f: () => cheatSheet() },
   { t: () => 'Pantalla completa (captura Ctrl+N, Ctrl+T y Ctrl+AvPág)', f: () => fullscreen() },
@@ -84,11 +85,28 @@ function openOverlay(html, key, cls) {
   overlay = { key }; XL.paused = true; $('#xl-sink').focus({ preventScroll: true });
 }
 function closeOverlay() { $('#overlay').hidden = true; overlay = null; XL.paused = screen !== 'play'; XL.focus(); }
+/* ---------------- plan del examen MO-230 ---------------- */
+const isoToday = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
+function todayIdx() { const t = isoToday(); const i = DAYS.findIndex(d => d.fecha === t); return i >= 0 ? i : null; }
+function daysToExam() { const [y, m, d] = EXAMEN.fecha.split('-').map(Number); const n = new Date(); return Math.ceil((Date.UTC(y, m - 1, d) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); }
+function examPlan() {
+  const t = isoToday(), left = daysToExam();
+  const rows = DAYS.map(d => { const m = d.mo230 || { cubre: [], repasar: [] }; const st = save.done[d.id] ? 'hecho' : d.fecha === t ? 'hoy' : d.fecha < t ? 'atrasado' : '';
+    return `<section class="plan ${st}"><h3><span>${esc(d.fechaTxt || '')}</span>${esc(d.n)} · ${esc(d.titulo)}${st ? ` <em>${st === 'hecho' ? '✓ hecho' : st}</em>` : ''}</h3><p class="area">${esc(m.area || '')}</p>
+      <p><b>En el juego:</b> ${esc(m.cubre.join(' · '))}</p>${m.repasar.length ? `<p class="rep"><b>Repasa en Excel real:</b> ${esc(m.repasar.join(' · '))}</p>` : ''}</section>`; }).join('');
+  openOverlay(`<div class="card wide"><h2>Plan ${esc(EXAMEN.codigo)} · ${esc(EXAMEN.nombre)}</h2>
+    <p class="dsub">Examen: ${esc(EXAMEN.fechaTxt)}${left > 0 ? ` (faltan ${left} días)` : left === 0 ? ' (¡hoy!)' : ''}. Una sesión por día laborable; el 22 no hay sesión (PL-900).</p>
+    <div class="cheat planlist"><div class="areas">${EXAMEN.areas.map(([a, d]) => `<section class="plan"><h3>${esc(a)}</h3><p>${esc(d)}</p></section>`).join('')}</div>${rows}</div><p class="dk">↑↓ desplazar · Esc volver</p></div>`, e => {
+    const c = $('#overlay .cheat');
+    if (e.key === 'ArrowDown') c.scrollTop += 60; else if (e.key === 'ArrowUp') c.scrollTop -= 60;
+    else if (e.key === 'Escape' || e.key === 'Enter') { closeOverlay(); showTitle(); }
+  });
+}
 function dayPicker() {
   let i = nextDay();
   const paint = () => openOverlay(`<div class="card"><h2>Elegir día</h2><ul class="picker">${DAYS.map((d, j) => {
     const lock = j > openUpTo(); const best = save.best[d.id]; const ph = save.phase[d.id];
-    return `<li class="${j === i ? 'on' : ''} ${lock ? 'lock' : ''}"><span class="h">${d.hora}</span><b>${esc(d.n)} · ${esc(d.dia)} · ${esc(d.titulo)}</b><span class="s">${lock ? 'bloqueado' : ph ? 'a medias: ' + PH_NAME[PHASES[ph]] : best != null ? best + ' pts' : ''}</span></li>`;
+    return `<li class="${j === i ? 'on' : ''} ${lock ? 'lock' : ''}"><span class="h">${esc(d.fechaTxt || d.hora)}</span><b>${esc(d.n)} · ${esc(d.dia)} · ${esc(d.titulo)}</b><span class="s">${lock ? 'bloqueado' : ph ? 'a medias: ' + PH_NAME[PHASES[ph]] : best != null ? best + ' pts' : ''}</span></li>`;
   }).join('')}</ul><p class="dk">↑↓ elegir · Enter jugar · H horas extra (días terminados) · Esc volver</p></div>`, e => {
     if (e.key === 'ArrowDown') { i = (i + 1) % DAYS.length; paint(); } else if (e.key === 'ArrowUp') { i = (i - 1 + DAYS.length) % DAYS.length; paint(); }
     else if (e.key === 'Escape') { closeOverlay(); showTitle(); }
@@ -353,6 +371,7 @@ function finishDay() {
   setTimeout(() => scene(d.cierre || [], 'exito', () => {
     openOverlay(`<div class="card done"><div class="postit">${esc(d.postit)}</div><h2>${esc(d.n)} completado</h2>
       <div class="stats"><p><b>${final}</b><span>puntos</span></p><p><b>${fmtT(secs)}</b><span>tiempo</span></p><p><b>${run.mouse}</b><span>intentos de ratón</span></p><p><b>${run.hints}</b><span>pistas usadas</span></p></div>
+      ${d.mo230 ? `<p class="mo">${esc(EXAMEN.codigo)} · ${esc(d.mo230.area)}: ${esc(d.mo230.cubre.join(' · '))}${d.mo230.repasar.length ? `<br><b>Repasa hoy en Excel real:</b> ${esc(d.mo230.repasar.join(' · '))}` : ''}</p>` : ''}
       ${worst.length ? `<p class="worst">Para repasar mañana: ${esc(worst.join(' · '))}</p>` : '<p class="worst">Ningún atajo fallado. Marta finge que no está impresionada.</p>'}
       <p class="dk">Enter ${run.di + 1 < DAYS.length ? 'siguiente día' : 'ver el final'} · ${d.drills.length ? 'H horas extra · ' : ''}Esc menú</p></div>`, e => {
       if (e.key === 'Enter') { closeOverlay(); if (run.di + 1 < DAYS.length) startDay(run.di + 1, 0); else ending(); }
