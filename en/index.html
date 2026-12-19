@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NO MOUSE: IB Analyst</title>
+<meta name="claude:search" content="Narrative game for learning English Excel keyboard shortcuts without a mouse. You are a junior investment banking analyst on your first day, building comps, formatting, an operating model, an audit and a DCF using only the keyboard. It looks like real Excel, with office chat, characters, hints and endings.">
+<link rel="stylesheet" href="../game/styles.css">
+</head>
+<body>
+<div id="xl-sink" tabindex="0" aria-label="Game: use the keyboard"></div>
+
+<section id="title">
+  <div class="tl">
+    <p class="kick">Bastida &amp; Llorente Partners · Project Porra</p>
+    <h1>NO MOUSE<span>IB Analyst</span></h1>
+    <p class="lede">First day as a 1st Year Analyst in M&amp;A. Someone cut your mouse cable. You have a deal, a VP who can smell fear and an MD who only types in capitals. Survive with real Excel shortcuts (English Excel).</p>
+    <ul id="menu"></ul>
+    <p class="thint">↑↓ to choose · Enter to confirm</p>
+    <p id="focusnote">Click this screen once so the laptop listens to your keyboard. It will be your last click of the day.</p>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 560 420">
+      <defs>
+        <pattern id="gp" width="40" height="15" patternUnits="userSpaceOnUse"><path d="M40 0V15M0 15H40" stroke="#dfe3dd" fill="none"/></pattern>
+        <pattern id="kp" width="17" height="14" patternUnits="userSpaceOnUse"><rect x="1.5" y="1.5" width="14" height="11" rx="2" fill="#fff" stroke="#c9cdc7"/></pattern>
+      </defs>
+      <rect x="0" y="312" width="560" height="108" fill="#F2A33A"/><rect x="0" y="312" width="560" height="8" fill="#d68a24"/>
+      <rect x="110" y="34" width="330" height="218" rx="12" fill="#1B1F24"/>
+      <rect x="124" y="48" width="302" height="190" fill="#F4F6F3"/>
+      <rect x="124" y="48" width="302" height="20" fill="#1D6B42"/>
+      <rect x="124" y="68" width="302" height="170" fill="url(#gp)"/>
+      <rect x="164" y="83" width="80" height="15" fill="none" stroke="#1D6B42" stroke-width="3"/>
+      <g fill="#2E3B55"><rect x="250" y="102" width="30" height="5"/><rect x="250" y="117" width="24" height="5"/><rect x="250" y="132" width="34" height="5"/><rect x="330" y="102" width="26" height="5"/><rect x="330" y="117" width="30" height="5"/><rect x="330" y="132" width="22" height="5"/></g>
+      <g fill="#0000ff"><rect x="170" y="102" width="40" height="5"/><rect x="170" y="117" width="34" height="5"/><rect x="170" y="132" width="44" height="5"/></g>
+      <rect x="258" y="252" width="36" height="46" fill="#2b2f33"/><rect x="214" y="294" width="124" height="14" rx="4" fill="#2b2f33"/>
+      <rect x="116" y="336" width="262" height="58" rx="8" fill="#e8ebe6" stroke="#1B1F24" stroke-width="3"/>
+      <rect x="124" y="342" width="246" height="46" fill="url(#kp)"/>
+      <rect x="398" y="332" width="128" height="72" rx="10" fill="#1B1F24"/>
+      <ellipse cx="462" cy="368" rx="18" ry="25" fill="none" stroke="#F4F6F3" stroke-width="3" stroke-dasharray="6 6"/>
+      <path d="M462 343 C462 320 470 312 486 306" fill="none" stroke="#1B1F24" stroke-width="4"/>
+      <path d="M492 302 C500 298 508 292 512 286" fill="none" stroke="#1B1F24" stroke-width="4"/>
+      <path d="M484 300l10 6M490 296l-4 12" stroke="#C0392B" stroke-width="3"/>
+      <g transform="rotate(5 430 190)"><rect x="392" y="150" width="128" height="112" fill="#ffe27a" stroke="#1B1F24" stroke-width="3"/>
+        <text x="402" y="176" font-family="'Segoe UI','Segoe UI Variable',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#1B1F24">Real analysts</text>
+        <text x="402" y="194" font-family="'Segoe UI','Segoe UI Variable',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#1B1F24">don't use</text>
+        <text x="402" y="212" font-family="'Segoe UI','Segoe UI Variable',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#1B1F24">a mouse.</text>
+        <text x="402" y="240" font-family="'Segoe UI','Segoe UI Variable',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" fill="#1B1F24">— The team</text></g>
+      <g transform="translate(26 236)"><rect x="0" y="22" width="56" height="62" rx="6" fill="#F4F6F3" stroke="#1B1F24" stroke-width="3"/><path d="M56 36c18 0 18 30 0 30" fill="none" stroke="#1B1F24" stroke-width="3"/><text x="28" y="62" text-anchor="middle" font-family="'Segoe UI','Segoe UI Variable',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="15" fill="#1D6B42">B&amp;L</text></g>
+    </svg>
+    <img class="hero" src="../game/personajes/analista-panico.svg" alt="">
+  </div>
+</section>
+
+<section id="play" hidden>
+  <div id="sheetcol"><div id="taskbar" hidden></div><div id="xlhost"></div></div>
+  <aside id="hud">
+    <header><div id="me"></div><div><b id="clock">08:47</b><span id="hud-ch"></span><span id="phase"></span></div><div class="pts"><b id="hud-pts">0 pts</b><span>mouse: <i id="hud-mouse">0</i></span></div></header>
+    <div id="timer" hidden></div>
+    <div id="bruno" hidden><span>Bruno-meter</span><div><i></i></div></div>
+    <div id="kevin" hidden><span>Kevin</span><div><i></i></div></div>
+    <div id="rtimer" hidden><i></i></div>
+    <div id="chat"></div>
+    <ol id="objs"></ol>
+    <div class="keys"><span>Last keys</span><div id="klog"></div></div>
+    <p class="foot"><kbd>F1</kbd> hint · <kbd>Shift</kbd>+<kbd>F1</kbd> pause · tap <kbd>Alt</kbd> for the ribbon</p>
+  </aside>
+</section>
+
+<div id="overlay" hidden></div>
+<div id="toasts"></div>
+<div id="lock" hidden><div><b>Laptop locked</b><p>You left the game window. Click here to come back: this click doesn't count.</p></div></div>
+
+<script src="game/keytips.js"></script>
+<script src="game/engine.js"></script>
+<script src="game/drills.js"></script>
+<script src="game/days.js"></script>
+<script src="game/game.js"></script>
+</body>
+</html>
