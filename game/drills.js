@@ -81,7 +81,7 @@ D['mayus-espacio'] = { dia: 2, nombre: 'Seleccionar la fila entera', teclas: 'Ma
     return { spec: book(b.cells, { colW: colW(b.c0) }, A(r, c)), txt: `Selecciona entera la fila ${r + 1}.`, keys: 'Mayús+Espacio', need: ['selRow'], ok: () => selIs(r, 0, r, XL.COLS - 1) }; } };
 D['ctrl-espacio'] = { dia: 2, nombre: 'Seleccionar la columna entera', teclas: 'Ctrl+Espacio', t: 3, opt: 1,
   gen(rn) { const R_ = mk(rn), b = block(R_); const r = R_.r(b.r0, b.r1), c = R_.r(b.c0 + 1, b.c1);
-    return { spec: book(b.cells, { colW: colW(b.c0) }, A(r, c)), txt: `Selecciona entera la columna ${XL.CL(c)}.`, keys: 'Ctrl+Espacio (en Ubuntu/Linux, si cambia el idioma del teclado, quita ese atajo en ibus-setup)', need: ['selCol'], ok: () => selIs(0, c, XL.ROWS - 1, c) }; } };
+    return { spec: book(b.cells, { colW: colW(b.c0) }, A(r, c)), txt: `Selecciona entera la columna ${XL.CL(c)}.`, keys: 'Ctrl+Espacio', need: ['selCol'], ok: () => selIs(0, c, XL.ROWS - 1, c) }; } };
 D['ctrl-e'] = { dia: 2, nombre: 'Seleccionar la región actual', teclas: 'Ctrl+E', t: 3, opt: 1,
   gen(rn) { const R_ = mk(rn), b = block(R_); const r = R_.r(b.r0, b.r1), c = R_.r(b.c0, b.c1);
     return { spec: book(b.cells, { colW: colW(b.c0) }, A(r, c)), txt: `Selecciona toda la tabla (${A(b.r0, b.c0)}:${A(b.r1, b.c1)}) de un golpe.`, keys: 'Ctrl+E', need: ['selAll'], ok: () => selIs(b.r0, b.c0, b.r1, b.c1) }; } };
