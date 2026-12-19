@@ -945,10 +945,10 @@ const ctrlOf = e => (e.ctrlKey || e.metaKey) && !(e.getModifierState && e.getMod
 const KEYN = { ArrowDown: '↓', ArrowUp: '↑', ArrowLeft: '←', ArrowRight: '→', ' ': 'Espacio', Enter: 'Enter', Escape: 'Esc', Delete: 'Supr', Backspace: 'Retroceso', PageDown: 'AvPág', PageUp: 'RePág', Home: 'Inicio', End: 'Fin', Tab: 'Tab' };
 function comboOf(e) {
   if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(e.key)) return null;
-  const c = ctrlOf(e), special = e.key.length > 1 || e.key === ' ';
+  const c = ctrlOf(e), special = e.key.length > 1 || e.key === ' ' || e.code === 'Space';
   if (!c && !e.altKey && !special) return null;
   const p = []; if (c) p.push('Ctrl'); if (e.altKey && !(e.getModifierState && e.getModifierState('AltGraph'))) p.push('Alt'); if (e.shiftKey) p.push('Mayús');
-  let k = KEYN[e.key] || (/^Digit\d$/.test(e.code) && (c || e.altKey) ? e.code.slice(5) : e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  let k = e.code === 'Space' ? 'Espacio' : KEYN[e.key] || (/^Digit\d$/.test(e.code) && (c || e.altKey) ? e.code.slice(5) : e.key.length === 1 ? e.key.toUpperCase() : e.key);
   if (e.shiftKey && /^Digit7$/.test(e.code) && c) k = '&';
   p.push(k); return p;
 }
@@ -990,7 +990,8 @@ function editKey(e) {
   if (C && !Al && k.toLowerCase() !== 'arrowleft') { stop(); } // evitar atajos del navegador mientras se edita
 }
 function readyKey(e) {
-  const k = e.key, C = ctrlOf(e), S = e.shiftKey, code = e.code;
+  // En Linux (IBus) Chrome puede entregar Ctrl+Espacio con key 'Unidentified': la tecla física manda.
+  const k = e.code === 'Space' ? ' ' : e.key, C = ctrlOf(e), S = e.shiftKey, code = e.code;
   const AG = e.getModifierState && e.getModifierState('AltGraph');
   const Al = e.altKey && !AG;
   const L = k.length === 1 ? k.toLowerCase() : '';
