@@ -38,6 +38,7 @@ Algunos atajos los reserva el navegador y no llegan a la página en una pestaña
 |---|---|---|
 | Ctrl+N (negrita) | Ventana nueva | Ctrl+2 (Excel también lo acepta). En pantalla completa con Keyboard Lock, Ctrl+N funciona |
 | Ctrl+T (crear tabla) | Pestaña nueva | Alt, B → Tabla. En pantalla completa, Ctrl+T funciona |
+| Ctrl+Espacio (seleccionar columna) | En Ubuntu/Linux, IBus lo usa para cambiar el idioma del teclado y no llega al navegador | Abre `ibus-setup` → General → «Siguiente método de entrada» y quita `<Control>space` |
 | Ctrl+AvPág / RePág | Cambia de pestaña | Ctrl+Alt+AvPág / RePág, o Ctrl+AvPág en pantalla completa |
 
 ### KeyTips de la cinta
