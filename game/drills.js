@@ -71,7 +71,7 @@ D['supr'] = { dia: 1, nombre: 'Borrar el contenido', teclas: 'Supr', t: 3, opt: 
 D['mayus-flecha'] = { dia: 2, nombre: 'Ampliar la selección', teclas: 'Mayús+Flecha', t: 5, opt: 3,
   gen(rn) { const R_ = mk(rn), b = block(R_, { h: 8, w: 5 }); const r = R_.r(b.r0 + 1, b.r0 + 3), c = b.c0 + 1; const down = R_.r(0, 1) === 1, n = R_.r(2, 3);
     const r2 = down ? r + n : r, c2 = down ? c : c + n;
-    return { spec: book(b.cells, { colW: colW(b.c0) }, A(r, c)), txt: `Selecciona ${A(r, c)}:${A(r2, c2)}.`, keys: 'Mayús+' + (down ? '↓' : '→'), need: ['shiftArrow'], ok: () => selIs(r, c, r2, c2) }; } };
+    return { spec: book(b.cells, { colW: colW(b.c0) }, A(r, c)), txt: `Desde ${A(r, c)}, amplía la selección hasta ${A(r2, c2)} (${A(r, c)}:${A(r2, c2)}).`, keys: 'Mayús+' + (down ? '↓' : '→') + ` (×${n})`, need: ['shiftArrow'], ok: () => selIs(r, c, r2, c2) }; } };
 D['ctrl-mayus-flecha'] = { dia: 2, nombre: 'Seleccionar hasta el final de los datos', teclas: 'Ctrl+Mayús+Flecha', t: 4, opt: 1,
   gen(rn) { const R_ = mk(rn), b = block(R_); const down = R_.r(0, 1) === 1; const r = down ? b.r0 + 1 : R_.r(b.r0 + 1, b.r1), c = down ? R_.r(b.c0 + 1, b.c1) : b.c0 + 1;
     const r2 = down ? b.r1 : r, c2 = down ? c : b.c1;

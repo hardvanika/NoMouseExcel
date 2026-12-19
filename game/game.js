@@ -235,9 +235,9 @@ function renderTask() {
   const it = t.item, d = t.d, n = run.queue.length;
   const label = { leccion: 'Lección', r1: 'Ronda 1 · guiada', r2: 'Ronda 2 · sin pista', r3: 'Ronda 3 · contrarreloj', cafe: 'Café de las seis', extra: 'Horas extra' }[it.mode];
   const show = t.hinted;
-  $('#objs').innerHTML = `<li class="rep"><p class="rl">${label} · ${run.qi + 1}/${n}</p><div class="pb"><i style="width:${Math.round(run.qi / n * 100)}%"></i></div><p class="rn">${esc(d.nombre)}</p><p class="rt">${esc(t.rep.txt)}</p>${show ? `<p class="rk">${kbd(d.teclas)}</p>` : `<p class="hk"><kbd>F1</kbd> ver el atajo${it.mode === 'leccion' || it.mode === 'r1' ? '' : ' (cuenta como fallo)'}</p>`}</li>`;
+  $('#objs').innerHTML = `<li class="rep"><p class="rl">${label} · ${run.qi + 1}/${n}</p><div class="pb"><i style="width:${Math.round(run.qi / n * 100)}%"></i></div><p class="rn">${esc(d.nombre)}</p><p class="rt">${esc(t.rep.txt)}</p>${show ? `<p class="rk">${kbd(t.rep.keys || d.teclas)}</p>` : `<p class="hk"><kbd>F1</kbd> ver el atajo${it.mode === 'leccion' || it.mode === 'r1' ? '' : ' (cuenta como fallo)'}</p>`}</li>`;
   $('#rtimer').hidden = !t.limit;
-  taskbar('r' + run.qi + '/' + n, `${label} · ${run.qi + 1}/${n} · ${d.nombre}`, esc(t.rep.txt), show ? kbd(d.teclas) : '', '', show ? '' : `<kbd>F1</kbd> ver el atajo${it.mode === 'leccion' || it.mode === 'r1' ? '' : ' (cuenta como fallo)'}`);
+  taskbar('r' + run.qi + '/' + n, `${label} · ${run.qi + 1}/${n} · ${d.nombre}`, esc(t.rep.txt), show ? kbd(t.rep.keys || d.teclas) : '', '', (show ? '' : `<kbd>F1</kbd> ver el atajo${it.mode === 'leccion' || it.mode === 'r1' ? '' : ' (cuenta como fallo)'} · `) + '¿Te has perdido? <kbd>Mayús</kbd>+<kbd>F1</kbd> → Empezar de nuevo');
 }
 function repDone(clean, why) {
   const t = run.task; run.task = null; const ms = Date.now() - t.t0;
@@ -408,12 +408,12 @@ function startFree() {
 /* ---------------- pausa ---------------- */
 function pauseMenu() {
   const t = run && run.task;
-  const items = ['Continuar'].concat(t && t.kind === 'rep' ? ['Saltar este reto (cuenta como fallo)'] : []).concat(['Chuleta de atajos', 'Salir al menú (se guarda el bloque terminado)']);
+  const items = ['Continuar'].concat(t && t.kind === 'rep' ? ['Empezar de nuevo este reto', 'Saltar este reto (cuenta como fallo)'] : []).concat(['Chuleta de atajos', 'Salir al menú (se guarda el bloque terminado)']);
   let i = 0;
   const paint = () => openOverlay(`<div class="card"><h2>Pausa</h2><ul class="picker">${items.map((x, j) => `<li class="${j === i ? 'on' : ''}"><b>${esc(x)}</b></li>`).join('')}</ul><p class="dk">↑↓ elegir · Enter aceptar · Esc continuar</p></div>`, e => {
     if (e.key === 'ArrowDown') { i = (i + 1) % items.length; paint(); } else if (e.key === 'ArrowUp') { i = (i + items.length - 1) % items.length; paint(); }
     else if (e.key === 'Escape') closeOverlay();
-    else if (e.key === 'Enter') { const it = items[i]; closeOverlay(); if (it.startsWith('Saltar')) { t.busy = true; repDone(false, 'Era: ' + t.d.teclas); } else if (it.startsWith('Chuleta')) cheatSheet(() => {}); else if (it.startsWith('Salir')) showTitle(); }
+    else if (e.key === 'Enter') { const it = items[i]; closeOverlay(); if (it.startsWith('Empezar de nuevo')) { XL.load(t.rep.spec); if (t.rep.pre) t.rep.pre(); t.acts.clear(); t.keys = 0; renderTask(); XL.focus(); } else if (it.startsWith('Saltar')) { t.busy = true; repDone(false, 'Era: ' + t.d.teclas); } else if (it.startsWith('Chuleta')) cheatSheet(() => {}); else if (it.startsWith('Salir')) showTitle(); }
   });
   paint();
 }
